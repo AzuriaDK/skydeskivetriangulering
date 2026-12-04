@@ -1,0 +1,64 @@
+# Skydeskivetriangulering
+
+DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arrival)** – samme princip som ShotMarker / SkytterLink.
+
+- Skive: 150 × 150 cm, 4 mikrofoner i hjørnerne
+- Skiveenhed (TX): Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262), analog front-end, MCPWM hardware-capture (12,5 ns opløsning), TDoA-solver
+- Basestation (RX): Heltec WiFi LoRa 32 V3, Wi-Fi Access Point på `192.168.100.1` med dark-mode web-UI (WebSockets) på mobil/tablet ved skytten
+- Radio: LoRa 869,525 MHz (EU g3-subbånd, 10 % duty cycle)
+
+```
+  [Mic A]────────────────[Mic B]
+     │                      │           LoRa 869,525 MHz           ┌──────────────┐
+     │      skive 150×150   │      ◄──────────────────────────►    │  RX-enhed    │  Wi-Fi AP
+     │                      │                                      │  (Heltec V3) │ ─────────► 📱 Browser
+  [Mic D]────────────────[Mic C]                                   └──────────────┘
+     └─── 4× skærmet TRS ──► [TX-enhed: AFE + Heltec V3 + DS18B20]
+```
+
+## Projektstatus
+
+| Fase | Indhold | Status |
+|---|---|---|
+| **1** | Pinout & systemarkitektur | ✅ Udkast klar – afventer godkendelse af [åbne beslutninger](docs/05-beslutninger.md) |
+| 2 | Analog front-end & PCB (KiCad) | ⏳ Ikke startet |
+| 3 | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | ⏳ Ikke startet |
+| 4 | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | ⏳ Ikke startet |
+
+## Dokumentation
+
+| Dokument | Indhold |
+|---|---|
+| [docs/01-systemarkitektur.md](docs/01-systemarkitektur.md) | Systemoversigt, dataflow, MCPWM-capture-arkitektur, fysik (chokbølge/c_eff), timing, lockout, validering, fejlbudget |
+| [docs/02-pinout.md](docs/02-pinout.md) | Verificeret pinout for Heltec V3 – interne/optagede pins, TX- og RX-pinout, header-placering |
+| [docs/03-lora-protokol.md](docs/03-lora-protokol.md) | Radioparametre, duty-cycle-budget, binære pakkestrukturer, ACK/retry-flow, kommandoer |
+| [docs/04-forslag-og-udvidelser.md](docs/04-forslag-og-udvidelser.md) | Forslag til forbedringer og udvidelser ud over grundspecifikationen |
+| [docs/05-beslutninger.md](docs/05-beslutninger.md) | Beslutningslog (ADR) og åbne spørgsmål |
+| [docs/00-bom.md](docs/00-bom.md) | Låst stykliste (BOM) |
+
+## Kode (forberedt til Fase 3/4)
+
+| Fil | Indhold |
+|---|---|
+| [firmware/common/include/protocol.h](firmware/common/include/protocol.h) | Fælles binær LoRa-protokol (bruges af både TX og RX) |
+| [firmware/common/include/board_heltec_v3.h](firmware/common/include/board_heltec_v3.h) | Interne Heltec V3-pins (LoRa, OLED, Vext, batteri) |
+| [firmware/common/include/pins_tx.h](firmware/common/include/pins_tx.h) | Pinout for skiveenheden |
+| [firmware/common/include/pins_rx.h](firmware/common/include/pins_rx.h) | Pinout for basestationen |
+
+## Planlagt mappestruktur
+
+```
+skydeskivetriangulering/
+├── docs/                    Specifikation pr. fase
+├── hardware/
+│   └── kicad/               Fase 2: skema + PCB for AFE-print
+├── firmware/
+│   ├── common/include/      Delte headers (protokol, pins)
+│   ├── tx/                  Fase 3: PlatformIO-projekt, skiveenhed
+│   └── rx/                  Fase 4: PlatformIO-projekt, basestation + web-UI
+└── tools/                   Simulator/testvektorer (Python) til TDoA-matematik
+```
+
+## Licens
+
+Ikke valgt endnu – se [beslutningsloggen](docs/05-beslutninger.md).
