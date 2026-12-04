@@ -1,6 +1,6 @@
 # Fase 2 – Analog front-end og PCB (KiCad)
 
-> Status: **udkast til godkendelse**.
+> Status: **godkendt 2026-12-05**.
 > Komplet forbindelsestabel: [`hardware/afe-netliste.csv`](../hardware/afe-netliste.csv) · stykliste: [`hardware/afe-bom.csv`](../hardware/afe-bom.csv). Begge genereres af [`tools/afe_netlist.py`](../tools/afe_netlist.py), så de altid stemmer overens. Ret i scriptet, ikke i CSV-filerne.
 
 ## 1. Overblik

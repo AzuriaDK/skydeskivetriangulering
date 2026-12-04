@@ -22,8 +22,8 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 | Fase | Indhold | Status |
 |---|---|---|
 | **1** | Pinout & systemarkitektur | ✅ Afsluttet |
-| **2** | Analog front-end & PCB (KiCad) | 🟡 Udkast klar til godkendelse – [docs/09](docs/09-fase2-afe-og-pcb.md), [netliste](hardware/afe-netliste.csv), [BOM](hardware/afe-bom.csv) |
-| 3 | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | ⏳ Ikke startet |
+| **2** | Analog front-end & PCB (KiCad) | ✅ Godkendt – [docs/09](docs/09-fase2-afe-og-pcb.md), [netliste](hardware/afe-netliste.csv), [BOM](hardware/afe-bom.csv) |
+| **3** | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | 🟡 Udkast klar – [docs/10](docs/10-fase3-firmware-tx.md), [firmware/tx](firmware/tx). Solver testet på PC, ikke bygget på hardware endnu. |
 | 4 | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | ⏳ Ikke startet |
 
 ## Dokumentation
@@ -39,6 +39,7 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 | [docs/07-mekanik-og-mikrofonplacering.md](docs/07-mekanik-og-mikrofonplacering.md) | Mikrofongeometri, opmåling, beskyttelse, kabler, .22LR-bagplade |
 | [docs/08-licens.md](docs/08-licens.md) | Licensvalg og tredjepartsbiblioteker |
 | [docs/09-fase2-afe-og-pcb.md](docs/09-fase2-afe-og-pcb.md) | **Fase 2:** AFE-kredsløb med beregninger, frekvensgang, tærskler, PCB-layoutregler, bring-up |
+| [docs/10-fase3-firmware-tx.md](docs/10-fase3-firmware-tx.md) | **Fase 3:** TX-firmware – moduler, capture, skudlogik, solver, testresultater, CLI/testtilstand, bring-up |
 | [THIRD_PARTY.md](THIRD_PARTY.md) | Liste over tredjepartsbiblioteker og deres licenser |
 | [docs/00-bom.md](docs/00-bom.md) | Låst stykliste (BOM) |
 
@@ -62,7 +63,7 @@ skydeskivetriangulering/
 │   └── kicad/               KiCad-projekt (tegnes ud fra netlisten)
 ├── firmware/
 │   ├── common/include/      Delte headers (protokol, pins)
-│   ├── tx/                  Fase 3: PlatformIO-projekt, skiveenhed
+│   ├── tx/                  Fase 3: PlatformIO-projekt, skiveenhed (test/host = PC-tests)
 │   └── rx/                  Fase 4: PlatformIO-projekt, basestation + web-UI
 └── tools/                   Simulator/testvektorer (Python) til TDoA-matematik
 ```

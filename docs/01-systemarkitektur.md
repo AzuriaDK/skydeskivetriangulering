@@ -56,7 +56,7 @@ Mic A føres via GPIO-matrixen ind i en kanal i **begge** grupper. En fysisk GPI
 | MCPWM | Kanal 0 | Kanal 1 | Kanal 2 |
 |---|---|---|---|
 | Gruppe 0 | Mic A (GPIO4) | Mic B (GPIO5) | Mic C (GPIO6) |
-| Gruppe 1 | Mic D (GPIO7) | **Mic A (GPIO4) – reference** | (fri) |
+| Gruppe 1 | Mic D (GPIO7) | **Mic A (GPIO4) – reference** | **Mic B (GPIO5) – reference 2** (tilføjet i Fase 3, så D kan bruges selvom A er defekt) |
 
 Ved hvert skud:
 
@@ -201,7 +201,7 @@ Lockout på 1000 ms dækker op til ca. 700 m. Det der ligger ud over, fanges af 
 
 | Tjek | Kriterium (startværdi) | Fanger |
 |---|---|---|
-| **Plan-bølge-afvisning** | Alle ankomster inden for ca. 150 µs **og** højt residual | Mundingsknald, skud på nabobaner, fjern støj |
+| ~~Plan-bølge-afvisning~~ → **tilstandsafhængig logik** (ADR-020) | Overlyd: første gyldige hændelse er skuddet. Underlyd: plan-agtig hændelse parkeres og erstattes af et senere træf inden for 80 ms. | Mundingsknald. **Rettet i Fase 3:** et centrumstræf giver samme mønster som et knald forfra, se [docs/10 §4.3](10-fase3-firmware-tx.md#43-rettelse-af-plan-bølge-afvisningen-fra-fase-1-adr-020). |
 | **Residual-grænse** | RMS > 20 µs medfører afvisning/`FLAG_LOWQUAL` | Ekkoer, sensor der trigger på forkert hændelse |
 | **Rammetjek** | Uden for mikrofonramme + 10 % medfører `FLAG_OUTSIDE` | Fejlløsninger, rikochetter |
 | **Første flanke pr. kanal** | Kun første capture pr. kanal pr. vindue | Ringning, ekkoer inden for vinduet |

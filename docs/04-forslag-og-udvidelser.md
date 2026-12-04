@@ -41,7 +41,7 @@ En kraftig puls krydser tærsklen før en svag. Firmwaren kan korrigere med en m
 I web-UI'et indtastes mundingshastighed, BC (G1/G7) og afstand. RX beregner den forventede hastighed ved skiven med en simpel punktmasse-model og sender den som startgæt i `v_bullet`. Seriefittet (A2) finjusterer derefter. Det giver et godt startgæt for de første skud i en serie, hvor seriefittet endnu ikke har data. Profiler gemmes pr. våben/ammunition, f.eks. ".308 175 SMK" og "5.56 M193".
 
 ### A8. 🟢 5. mikrofon til lange afstande (lav prioritet ved ≤ 300 m)
-En ekstra mikrofon midt på overkanten giver redundans pr. skud (5 ligninger, 4 ukendte), så c_eff og et residual kan bestemmes **for hvert enkelt skud**. MCPWM gruppe 1 CAP2 er fri. Kræver en ekstra op-amp- og komparatorkanal (f.eks. MCP6021 + MCP6561), dvs. en BOM-ændring. Kan forberedes som ubestykket footprint på printet i Fase 2.
+En ekstra mikrofon midt på overkanten giver redundans pr. skud (5 ligninger, 4 ukendte), så c_eff og et residual kan bestemmes **for hvert enkelt skud**. MCPWM gruppe 1 CAP2 bruges nu som B-reference (Fase 3). En 5. mikrofon kræver derfor, at B-referencen opgives, eller at den 5. kanal tidsstemples på en anden måde. Kræver en ekstra op-amp- og komparatorkanal (f.eks. MCP6021 + MCP6561), dvs. en BOM-ændring. Kan forberedes som ubestykket footprint på printet i Fase 2.
 
 ## B. Robusthed i felten
 

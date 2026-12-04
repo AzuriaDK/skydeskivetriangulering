@@ -75,6 +75,8 @@ Alle pakker er **binære, little-endian og `#pragma pack(1)`**. Begge ender er E
 | `temp_cC` | `int16_t` | Temperatur i 0,01 °C | ±327 °C |
 | `vbat_mV` | `uint16_t` | Batterispænding | – |
 
+Mangler mikrofon A, angives tiderne relativt til B: `dt_q[0] = INT16_MIN`, `dt_q[1] = C−B`, `dt_q[2] = D−B`.
+
 `dt_q` gør, at **RX/browseren kan genberegne** positionen. Det er nyttigt, hvis projektilhastighed, temperatur eller mikrofongeometri rettes efter skuddet, eller hvis man vil sammenligne solvere. Ikke-triggede kanaler sættes til `INT16_MIN`.
 
 `ShotFlags`:

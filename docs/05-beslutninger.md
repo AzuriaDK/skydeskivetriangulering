@@ -20,14 +20,17 @@
 | ADR-017 | **Hardware-revision V3.2**: ADC_Ctrl (GPIO37) = HIGH for batterimåling. `HELTEC_V3_REV = 32`. | ✅ Afklaret 2026-12-05 | Ejerens boards |
 | ADR-018 | **Komparatorpolaritet vælges med lodde-jumpere** (SJn01/SJn02). Standard: negativ trigger. | 🟡 Foreslået (Fase 2) | Elektretkapslers polaritet bekræftes ved bring-up |
 | ADR-019 | **Forslag med i projektet** (anbefalet minimum): A1, A2, A3, A7, B1, B3, B6, D1, D2, E1, E5 | ✅ Standard 2026-12-05 | Ejeren har ikke fravalgt nogen. Kan ændres. |
+| ADR-020 | **Plan-bølge-afvisning erstattet af tilstandsafhængig logik**: overlyd = første gyldige hændelse, underlyd = kædelogik (parkér plan-agtig hændelse i 80 ms) | ✅ Fase 3 | Et centrumstræf og et mundingsknald forfra giver samme ankomstmønster. Se [docs/10 §4.3](10-fase3-firmware-tx.md). |
+| ADR-021 | **B-reference på MCPWM gruppe 1 CAP2** | ✅ Fase 3 | D kan bruges, selvom A er defekt |
+| ADR-022 | **Mikrofon: CMA-6542PF** (eller tilsvarende −42…−44 dB 9767-kapsel). Generiske værdier bruges, til kapslerne er modtaget. | ✅ 2026-12-05 | Ejeren har endnu ikke valgt kapsel |
 | ADR-015 | **Mikrofonkvadrat 1600 × 1600 mm**, 30–50 mm foran papiret, samme plan ±2 mm. Opmåling af 6 afstande. | ✅ Besluttet 2026-12-04 | Ejeren følger anvisningerne. Se [07-mekanik](07-mekanik-og-mikrofonplacering.md). |
 | ADR-016 | Maks. afstand 300 m for 5.56/.308. .22LR standard velocity uden lyddæmper. | ✅ Afklaret 2026-12-04 | Ingen transonisk problematik for riflerne. Mundingsknald er hovedudfordringen for .22LR. |
 | ADR-012 | AFE-filter: 2 HP-poler ved ca. 1,9 kHz (−3 dB ved ca. 2,9 kHz), LP **48 kHz** (ændret fra 25 kHz), forstærkning 40 dB. Mætning ved riffel-chokbølge accepteres. | ✅ Fastlagt i Fase 2 (se [09](09-fase2-afe-og-pcb.md)) | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
 
 ## Åbne spørgsmål
 
-1. **Fase 2:** Godkendelse af AFE-design og layoutregler ([09-fase2-afe-og-pcb.md](09-fase2-afe-og-pcb.md)).
-2. **Mikrofonkapsel:** Præcis type/datablad for de kapsler, du har (følsomhed og maks. SPL), for at bekræfte gain.
+1. **Fase 3:** Godkendelse af TX-firmware ([10-fase3-firmware-tx.md](10-fase3-firmware-tx.md)).
+2. **Første build og bring-up:** Bekræft at `pio run` bygger, og kør tjeklisten i docs/10 §7.
 
 ### Afklaret
 
@@ -40,6 +43,8 @@
 - ~~Transport~~: hybrid (ADR-013).
 - ~~Licens~~: GNU/GPL-sættet (ADR-014).
 - ~~Hardware-revision~~: V3.2 (ADR-017).
+- ~~Fase 2~~: godkendt 2026-12-05.
+- ~~Mikrofonkapsel~~: anbefalet CMA-6542PF, justeres ved modtagelse (ADR-022).
 
 ## Rettelser i forhold til den første chatversion af Fase 1
 
