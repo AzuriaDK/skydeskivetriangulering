@@ -126,7 +126,7 @@ Uplink-RSSI og SNR måles af **RX** ved modtagelse og sendes ikke med. Web-UI'et
 | `mic_dx_mm` | `uint16_t` | Vandret mikrofonafstand |
 | `mic_dy_mm` | `uint16_t` | Lodret mikrofonafstand |
 | `tx_power_dBm` | `int8_t` | −9 … 22 |
-| `reserved` | `uint8_t` | 0 |
+| `mode` | `uint8_t` | `AmmoMode`: 0 = auto · 1 = overlyd (5.56/.308) · 2 = underlyd (.22LR). Se [arkitektur §11](01-systemarkitektur.md#11-ammunitionsprofiler). |
 
 TX gemmer konfigurationen i NVS (`Preferences`) og bruger den efter genstart.
 

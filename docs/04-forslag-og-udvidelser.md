@@ -14,7 +14,9 @@ Mikrofonernes faktiske position afviger altid nogle mm fra det nominelle kvadrat
 - **Beregning:** Mindste kvadraters fit af de 8 mikrofonkoordinater, eventuelt også c_eff, ud fra de rå `dt_q` i hver SHOT-pakke (derfor sendes de med).
 - Resultatet gemmes i TX's NVS via `PKT_CONFIG` (udvidet med mic-offsets i en v2-pakke).
 
-### A2. 🔴 Automatisk estimat af projektilhastighed (c_eff)
+### A2. ✅ Automatisk estimat af projektilhastighed (c_eff) – nu krav (ADR-011)
+> Fastlagt som seriebaseret fælles fit, se [arkitektur §11.3](01-systemarkitektur.md#113-automatisk-estimat-af-c_eff-riffeltilstand).
+
 v_bullet kendes sjældent præcist ved skiven. Hvis den er 5 % forkert, bliver positionen ca. 7 mm forkert 75 cm fra centrum.
 - Med 4 sensorer løses (x, y, t₀, c_eff) pr. skud.
 - Hen over en serie bruges **medianen**, som er robust over for udsving.
@@ -34,6 +36,12 @@ Ved skydning op eller ned ad bakke giver en skrå bane en systematisk forskydnin
 
 ### A6. 🟢 Korrektion af amplitudeafhængig trigger-forsinkelse ("walk")
 En kraftig puls krydser tærsklen før en svag. Firmwaren kan korrigere med en model baseret på afstanden til hver mikrofon, eller man kan i Fase 2 bruge **constant-fraction-diskrimination**. Effekten er under 1 mm, så det har lav prioritet.
+
+### A7. 🔴 Ballistisk forudsigelse af hastighed ved skiven
+I web-UI'et indtastes mundingshastighed, BC (G1/G7) og afstand. RX beregner den forventede hastighed ved skiven med en simpel punktmasse-model og sender den som startgæt i `v_bullet`. Seriefittet (A2) finjusterer derefter. Det giver et godt startgæt for de første skud i en serie, hvor seriefittet endnu ikke har data. Profiler gemmes pr. våben/ammunition, f.eks. ".308 175 SMK" og "5.56 M193".
+
+### A8. 🟠 5. mikrofon til lange afstande
+En ekstra mikrofon midt på overkanten giver redundans pr. skud (5 ligninger, 4 ukendte), så c_eff og et residual kan bestemmes **for hvert enkelt skud**. MCPWM gruppe 1 CAP2 er fri. Kræver en ekstra op-amp- og komparatorkanal (f.eks. MCP6021 + MCP6561), dvs. en BOM-ændring. Kan forberedes som ubestykket footprint på printet i Fase 2.
 
 ## B. Robusthed i felten
 
@@ -56,6 +64,15 @@ IP65-kasse, kabelforskruninger eller panelmonterede vandtætte jackstik, og en l
 ### B5. 🟠 Beskyttelse mod nabobaner
 - `node_id` og validering mod plan-bølge og residual er allerede med.
 - Hvis flere skiver står tæt, kan de få forskellige `node_id` og deles om frekvensen. Eventuelt kan de køre på forskellige kanaler (869,45 / 869,525 / 869,60 MHz med BW 62,5 kHz).
+
+### B6. 🔴 Stiv bagplade til .22LR
+Placér 3–4 mm Coroplast eller hård pap direkte bag skivepapiret. Et .22-projektil gennem kun papir giver et svagt, dæmpet "puf", mens en stiv plade giver et skarpt, bredbåndet knæk, som er lettere at detektere og tidsstemple. Bagpladen udskiftes efter behov. Pladen bør være af samme type hver gang, så tærsklen passer.
+
+### B7. 🟠 Lyddæmper
+Med lyddæmper reduceres mundingsknaldet typisk 20–30 dB. For .22LR på 25–50 m er det det mest effektive enkelttiltag mod falske triggere, fordi knaldet ellers ankommer få ms før træffet og kan være kraftigere end træfstøjen.
+
+### B8. 🟠 Ammunitionsadvarsel i UI
+Advar, hvis `v_bullet` ligger i det transoniske område (0,9–1,2 × c ved aktuel temperatur). Det rammer især .22LR om vinteren (c = 325 m/s ved −10 °C) og 5.56 ud over ca. 500–600 m.
 
 ## C. Strøm og drift
 
@@ -103,6 +120,14 @@ Et lille Python-script, der:
 - og sammenligner TX's svar med facit.
 
 Så kan solveren regressionstestes uden hardware, og man kan se fejlfordelingen over hele skiven (hvor er geometrien svag?).
+
+### E5. 🔴 Tidligt feltforsøg med .22LR (før PCB-bestilling)
+.22LR er systemets største tekniske risiko (se [arkitektur §11.2](01-systemarkitektur.md#112-22lr-på-kort-afstand--den-svære-del)). Byg én AFE-kanal på breadboard eller veroboard, og optag signalet med en billig USB-lydkort/oscilloskop-opstilling på 25 og 50 m:
+- amplitude og stigetid for træfstøj (med og uden bagplade)
+- amplitude og spektrum af mundingsknaldet ved skiven
+- tidsforskel mellem knald og træf
+
+Resultaterne bruges til at fastlægge gain, filtergrænser og standardtærskler i Fase 2.
 
 ### E2. 🟠 Rå-data-tilstand
 En debug-indstilling, hvor TX streamer rå capture-ticks for alle kanaler via seriel og LoRa. Det er uvurderligt, når AFE-tærsklerne skal indstilles i felten.

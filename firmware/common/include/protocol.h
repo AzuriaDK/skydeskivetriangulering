@@ -55,6 +55,12 @@ enum StatusBits : uint8_t {
   ST_DAC_OK     = 1 << 6
 };
 
+enum AmmoMode : uint8_t {
+  MODE_AUTO       = 0,  // vælg ud fra v_bullet og aktuel c
+  MODE_SUPERSONIC = 1,  // 5.56 / .308 – Mach-kegle, c_eff
+  MODE_SUBSONIC   = 2   // .22LR standard/match – træfstøj, punktkilde
+};
+
 enum CmdCode : uint8_t {
   CMD_ARM          = 1,
   CMD_DISARM       = 2,
@@ -122,7 +128,7 @@ struct PktConfig {           // 18 byte
   uint16_t mic_dx_mm;
   uint16_t mic_dy_mm;
   int8_t   tx_power_dBm;     // -9..22
-  uint8_t  reserved;
+  uint8_t  mode;             // AmmoMode
 };
 
 struct PktCmd {              // 7 byte

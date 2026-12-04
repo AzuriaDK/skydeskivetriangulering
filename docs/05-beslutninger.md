@@ -5,24 +5,29 @@
 | ID | Beslutning | Status | Begrundelse |
 |---|---|---|---|
 | ADR-001 | Tidsstempling via **MCPWM hardware-capture**, 80 MHz | ✅ Låst (krav) | 12,5 ns opløsning. Ingen ADC-sampling og ingen GPIO-interrupt-jitter. |
-| ADR-002 | Tærskel via **1× MCP4725 DAC** (fælles) frem for 4 trimpots | 🟡 Foreslået | Fjernjustering fra skydepladsen, automatisk støjkalibrering, ingen temperaturdrift. Pris: én fælles tærskel, så kanalerne matches med 1 %-modstande. Hver komparator får sin egen seriemodstand fra DAC'en, så hysteresen ikke kobler mellem kanalerne. |
-| ADR-003 | **Krydsreference**: Mic A capturés i både MCPWM-gruppe 0 og 1 | 🟡 Foreslået | Løser fase-offset mellem de to capture-timere ved hvert skud. Kræver verifikation ved bring-up (se [forslag E3](04-forslag-og-udvidelser.md)). |
-| ADR-004 | Solver bruger **c_eff = c / √(1 − (c/v)²)** med konfigurerbar `v_bullet` | 🟡 Foreslået | Chokbølge fra overlydsprojektil. Uden korrektion: 6–35 % skalafejl. |
+| ADR-002 | Tærskel via **1× MCP4725 DAC** (fælles) frem for 4 trimpots | ✅ Besluttet 2026-12-04 | Fjernjustering fra skydepladsen, automatisk støjkalibrering, ingen temperaturdrift. Pris: én fælles tærskel, så kanalerne matches med 1 %-modstande. Hver komparator får sin egen seriemodstand fra DAC'en, så hysteresen ikke kobler mellem kanalerne. |
+| ADR-003 | **Krydsreference**: Mic A capturés i både MCPWM-gruppe 0 og 1 | ✅ Besluttet 2026-12-04 (verificeres ved bring-up) | Løser fase-offset mellem de to capture-timere ved hvert skud. Kræver verifikation ved bring-up (se [forslag E3](04-forslag-og-udvidelser.md)). |
+| ADR-004 | Solver bruger **c_eff = c / √(1 − (c/v)²)** i overlydstilstand og c i underlydstilstand | ✅ Besluttet 2026-12-04 | Chokbølge fra 5.56/.308. Uden korrektion: 6–35 % skalafejl. |
 | ADR-005 | Position beregnes på **TX**, rå TDoA sendes med | 🟡 Foreslået | Mindre afhængighed af radiolinket, men genberegning er stadig mulig. |
 | ADR-006 | LoRa **869,525 MHz, SF7/125 kHz**, ACK + retry | 🟡 Foreslået | 10 % duty-subbånd, ca. 62 ms pr. skud. |
 | ADR-007 | Wi-Fi, BT og OLED **slukket** på TX under drift | 🟡 Foreslået | Støj, ISR-latens og strøm. |
 | ADR-008 | MCP4725 på **separat I2C-bus** (GPIO41/42) | 🟡 Foreslået | Undgår blokering af bussen, når Vext/OLED er slukket. |
-| ADR-009 | Lockout 1000 ms, vindue 8 ms, plan-bølge-afvisning | 🟡 Foreslået | Se [arkitektur §5](01-systemarkitektur.md#5-timing-capture-vindue-lockout-og-blanking). Justeres efter feltforsøg. |
+| ADR-009 | Vindue maks. 8 ms med **tidlig lukning ved 4/4**, lockout 1000 ms efter gyldigt skud, **kort re-arm (2 ms) efter afvist hændelse** | ✅ Besluttet 2026-12-04 | Kræves for .22LR, hvor kuglen ankommer ca. 5 ms efter mundingsknaldet på 25 m. Se [arkitektur §5.4](01-systemarkitektur.md#54-vinduet-lukkes-tidligt-og-afviste-hændelser-giver-hurtig-re-arm). |
+| ADR-010 | **Ammunitionsprofiler**: `MODE_SUPERSONIC` (5.56/.308) og `MODE_SUBSONIC` (.22LR), valgt i web-UI. Feltet `mode` i `PktConfig`. | ✅ Besluttet 2026-12-04 | Brugerens anvendelse: .22LR på korte afstande, 5.56/.308 på lange. Se [arkitektur §11](01-systemarkitektur.md#11-ammunitionsprofiler). |
+| ADR-011 | **Seriebaseret automatisk estimat af c_eff** i riffeltilstand er et krav (tidligere forslag A2) | ✅ Besluttet 2026-12-04 | Ved 450–600 m/s ved skiven giver 5 % fejl i v 18–52 mm positionsfejl. |
+| ADR-012 | AFE-filter: højpas ca. 2 kHz (2. orden), lavpas ca. 25 kHz. Forstærkning dimensioneres efter .22LR-træfstøj; mætning ved riffel-chokbølge accepteres. | 🟡 Input til Fase 2 | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
 
 ## Åbne spørgsmål (skal besvares før Fase 2)
 
-1. **ADR-002:** Er MCP4725 med fælles tærskel godkendt?
-2. **ADR-003:** Er krydsreference-løsningen godkendt?
-3. **ADR-004:** Hvilke kalibre og afstande skydes typisk? Underlyd (.22LR), overlyd (riffel) eller begge? Det påvirker båndpasfilteret i Fase 2, fordi chokbølgens N-bølge (få µs stigetid, ca. 200–400 µs varighed) har en anden spektral profil end et underlyds-træf.
+1. ~~ADR-002 godkendt?~~ Overladt til designeren, og MCP4725 er valgt.
+2. ~~ADR-003 godkendt?~~ Overladt til designeren, og krydsreferencen er valgt.
+3. ~~Kalibre?~~ **.22LR på korte afstande, 5.56 og .308 på lange.** Se ADR-010–012.
 4. **Hardware-revision:** Er dine Heltec-boards V3.0, V3.1 eller V3.2? Det afgør ADC_Ctrl-polariteten.
 5. **Mikrofonplacering:** Præcis i papirets hjørner (1500 × 1500 mm) eller på en større ramme uden for papiret?
 6. **Licens:** MIT (kode) + CERN-OHL-S (hardware)? Eller noget andet?
-7. **Forslag:** Hvilke punkter fra [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md) skal med i Fase 2–4? Anbefalet minimum: A1, A2, A3, B1, B3 (selvtest), D1, D2, E1.
+7. **Forslag:** Hvilke punkter fra [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md) skal med i Fase 2–4? Anbefalet minimum: A1, A3, A7, B1, B3 (selvtest), B6, D1, D2, E1, E5. (A2 er nu et krav, se ADR-011.)
+8. **.22LR-ammunition:** Hvilken type bruges (standard/match ca. 320–330 m/s eller high velocity ca. 370+ m/s)? HV er transonisk ved skiven og bør undgås.
+9. **Lyddæmper:** Skydes der med lyddæmper på .22 og/eller rifler? Det letter .22-detektionen markant.
 
 ## Rettelser i forhold til den første chatversion af Fase 1
 

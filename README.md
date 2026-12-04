@@ -6,6 +6,7 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 - Skiveenhed (TX): Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262), analog front-end, MCPWM hardware-capture (12,5 ns opløsning), TDoA-solver
 - Basestation (RX): Heltec WiFi LoRa 32 V3, Wi-Fi Access Point på `192.168.100.1` med dark-mode web-UI (WebSockets) på mobil/tablet ved skytten
 - Radio: LoRa 869,525 MHz (EU g3-subbånd, 10 % duty cycle)
+- Ammunition: **.22LR** på korte afstande (træfstøj, underlydstilstand) og **5.56 / .308** på lange afstande (chokbølge, overlydstilstand med automatisk hastighedsestimat)
 
 ```
   [Mic A]────────────────[Mic B]
@@ -20,7 +21,7 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 
 | Fase | Indhold | Status |
 |---|---|---|
-| **1** | Pinout & systemarkitektur | ✅ Udkast klar – afventer godkendelse af [åbne beslutninger](docs/05-beslutninger.md) |
+| **1** | Pinout & systemarkitektur | ✅ Kernebeslutninger truffet (ADR-002–004, 009–011). Få åbne punkter tilbage, se [beslutninger](docs/05-beslutninger.md). |
 | 2 | Analog front-end & PCB (KiCad) | ⏳ Ikke startet |
 | 3 | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | ⏳ Ikke startet |
 | 4 | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | ⏳ Ikke startet |

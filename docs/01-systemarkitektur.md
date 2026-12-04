@@ -160,8 +160,10 @@ Lockout på 1000 ms dækker op til ca. 700 m. Det der ligger ud over, fanges af 
 ```
           ┌─────────────────────────────────────────────────────────┐
           ▼                                                         │
-      [ARMED] ── 1. flanke ──► [CAPTURING] ── vindue udløbet ──► [SOLVING]
-          ▲                    (8 ms)                               │
+      [ARMED] ── 1. flanke ──► [CAPTURING] ── 4/4 captured ──► [SOLVING]
+          ▲                    (maks. 8 ms)   eller timeout         │
+          │                                                         │
+          ├──── kort re-arm (2 ms) ◄──── afvist (plan-bølge m.m.) ──┤
           │                                                         ▼
           │                                                  [TRANSMIT]
           │                                                  (blanking aktiv)
@@ -172,7 +174,14 @@ Lockout på 1000 ms dækker op til ca. 700 m. Det der ligger ud over, fanges af 
       [SELFTEST]       ── TEST_INJ-puls på alle kanaler, tjek capture
 ```
 
-### 5.4 Håndtering når vinduet udløber
+### 5.4 Vinduet lukkes tidligt og afviste hændelser giver hurtig re-arm
+
+- **Tidlig lukning:** Vinduet lukkes, **så snart alle 4 kanaler har captured**, og ellers når de 8 ms er gået. Det er afgørende for .22LR (se §11), hvor kuglen kan ankomme kun ca. 4 ms efter mundingsknaldet.
+- **Differentieret lockout:**
+  - **Gyldigt skud** (sendt som SHOT): fuld lockout (standard 1000 ms).
+  - **Afvist hændelse** (plan-bølge, højt residual, < 3 sensorer): kun **kort re-arm** (standard 2 ms, konfigurerbar), så et skud, der ankommer lige efter mundingsknaldet, ikke går tabt. Hver kanal genarmeres først, når dens komparator er gået lav igen.
+
+### 5.5 Håndtering når vinduet udløber
 
 | Antal triggede sensorer | Handling |
 |---|---|
@@ -243,3 +252,81 @@ Standard er dx = dy = 1500 mm. Værdierne kan konfigureres via `PktConfig`, hvis
 | **Gennemsnit** | **ca. 35–50 mA**, svarende til ca. 60 timer på 2500 mAh |
 
 > Light sleep er **ikke** muligt i armeret tilstand, fordi MCPWM kræver APB-clock. Se forslaget om fjernstyret dvale i [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md).
+
+## 11. Ammunitionsprofiler
+
+Afklaret: **.22LR på korte afstande, 5.56 og .308 på lange.** De to typer stiller vidt forskellige krav, så firmwaren får en **tilstand** (`mode` i `PktConfig`), der vælges i web-UI'et.
+
+| Tilstand | Ammunition | Lydkilde mikrofonerne hører | Solver-model |
+|---|---|---|---|
+| `MODE_SUPERSONIC` | 5.56, .308 | Mach-kegle (chokbølge) fra kuglen | c_eff = c / √(1 − (c/v)²) |
+| `MODE_SUBSONIC` | .22LR standard/match | Træfstøj i skiven (punktkilde i træfpunktet) | c_eff = c |
+| `MODE_AUTO` | – | Vælges ud fra `v_bullet` og aktuel c | – |
+
+### 11.1 Riffel: 5.56 og .308 på lang afstand
+
+Hastigheden **ved skiven** falder meget med afstanden. Tabellen giver vejledende værdier, som afhænger af ladning og BC:
+
+| Afstand | 5.56 (55–62 gr, ca. 930–990 m/s ved mundingen) | .308 (168–175 gr, ca. 790–820 m/s) |
+|---|---|---|
+| 100 m | ca. 830–880 m/s | ca. 730–760 m/s |
+| 300 m | ca. 620–690 m/s | ca. 620–650 m/s |
+| 600 m | ca. 400–480 m/s ⚠️ | ca. 490–520 m/s |
+| 800 m | transonisk ⚠️ | ca. 420–440 m/s ⚠️ |
+
+**Følsomheden for fejl i v stiger kraftigt, når kuglen nærmer sig lydens hastighed:**
+
+```
+dc_eff / c_eff = − (c/v)² / (1 − (c/v)²) · dv/v
+```
+
+| v ved skiven | Faktor | 5 % fejl i v giver skalafejl | Positionsfejl 75 cm fra centrum |
+|---|---|---|---|
+| 850 m/s | 0,19 | 1,0 % | ca. 7 mm |
+| 600 m/s | 0,49 | 2,5 % | ca. 18 mm |
+| 450 m/s | 1,39 | 7,0 % | ca. 52 mm |
+
+**Konsekvens:** På lange afstande er en indtastet v_bullet ikke præcis nok. Projektilhastigheden **skal estimeres automatisk** (se §11.3), og den indtastede værdi bruges kun som startgæt.
+
+**Transonisk grænse:** Under ca. Mach 1,2 (ca. 410 m/s) bliver chokbølgen svag og løsrevet, og modellen bliver upålidelig. Firmwaren sætter `FLAG_LOWQUAL`, og UI'et advarer, hvis `v_bullet < 1,2·c`. I praksis rækker systemet for 5.56 til ca. 500–600 m og for .308 til ca. 800 m.
+
+### 11.2 .22LR på kort afstand – den svære del
+
+**Problem 1: Der er ingen chokbølge.** Match- og standard-.22LR flyver med ca. 320–330 m/s, altså under lydens hastighed. Mikrofonerne hører kun **træfstøjen**, når kuglen slår igennem papir og bagplade. Det er en punktkilde i træfpunktet, hvilket matematisk er det nemme tilfælde, men signalet er **langt svagere** end en riffels chokbølge.
+
+**Problem 2: Mundingsknaldet ankommer først.** Lyden er hurtigere end kuglen:
+
+| Afstand | Mundingsknald ankommer | Kuglen ankommer (ca. 320 m/s) | Forskel |
+|---|---|---|---|
+| 25 m | 73 ms | ca. 78 ms | **ca. 5 ms** |
+| 50 m | 146 ms | ca. 158 ms | ca. 12 ms |
+| 100 m | 292 ms | ca. 325 ms | ca. 33 ms |
+
+På 25 m kan mundingsknaldet ved skiven desuden være **kraftigere** end selve træfstøjen.
+
+**Problem 3: Transonisk om vinteren.** c falder med temperaturen. Ved −10 °C er c = 325 m/s, så ammunition på 330 m/s bliver **marginalt overlyd**, og modellen bryder sammen. High velocity-ammunition (ca. 370–390 m/s) er overlyd de første 50–100 m.
+
+**Løsning i designet:**
+
+1. **Tidlig vindueslukning og kort re-arm (§5.4).** Mundingsknaldet ankommer som en næsten plan bølge til alle 4 mikrofoner inden for ca. 100 µs. Vinduet lukkes straks, plan-bølge-tjekket afviser hændelsen, og systemet er klar igen efter ca. 2 ms, i god tid før kuglen ankommer.
+2. **Analogt filter (input til Fase 2).** Mundingsknaldet har efter 25–100 m mest energi under ca. 1 kHz, mens træfstøjen er et skarpt bredbåndet transient. Et højpasfilter omkring 2 kHz (2. orden) favoriserer træffet og dæmper samtidig vindstøj.
+3. **Profil-afhængig tærskel.** `MODE_SUBSONIC` bruger lavere tærskel og højere forstærkning end riffeltilstanden. DAC'en (ADR-002) gør det muligt at skifte fra web-UI'et.
+4. **Mekanisk forstærkning af træflyden.** En stiv bagplade (f.eks. 3–4 mm Coroplast eller hård pap) direkte bag papiret giver et skarpt "knæk" frem for et dæmpet "puf". Se forslag B6.
+5. **Advarsel om ammunition.** UI'et anbefaler standard/match-ammunition (≤ 330 m/s) og advarer, hvis `v_bullet` ligger i det transoniske område ved aktuel temperatur.
+6. **Lyddæmper på riflen** reducerer mundingsknaldet markant og er meget udbredt. Det er det mest effektive enkelttiltag. Se forslag B7.
+
+> **Risiko:** .22LR er systemets mest usikre anvendelse og skal **feltafprøves tidligt** med prototype-AFE'en, før printet bestilles (se forslag E5). Riffeldelen er velkendt teknik (samme princip som ShotMarker).
+
+### 11.3 Automatisk estimat af c_eff (riffeltilstand)
+
+Med kun 4 mikrofoner er (x, y, t₀, c_eff) **præcist bestemt** pr. skud, uden redundans. Det er støjfølsomt. For skud nær centrum er c_eff desuden **uobserverbar**, fordi alle afstande er ens, så alle tidsforskelle er ≈ 0.
+
+Derfor estimeres c_eff **fælles for hele serien**:
+
+- N skud giver 4N ligninger og 3N + 1 ukendte, altså overbestemt.
+- Fælles Gauss-Newton med én c_eff og individuelle (x, y, t₀) pr. skud.
+- Skud tæt på centrum vejes naturligt lavt, fordi de bidrager med lidt information.
+- **Fase 3:** Første skud i en serie løses med den indtastede v_bullet. Fra ca. 3–5 skud genberegnes c_eff, og **alle** skud i serien genberegnes ud fra de rå `dt_q`.
+- Genberegningen kan ske på RX/i browseren, fordi rå TDoA sendes med (ADR-005).
+
+Valgfri hardware-udvidelse: en **5. mikrofon** (f.eks. midt på overkanten) giver redundans pr. skud. MCPWM gruppe 1 CAP2 er fri til formålet (se forslag A8).
