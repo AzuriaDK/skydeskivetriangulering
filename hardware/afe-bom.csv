@@ -1,0 +1,118 @@
+Ref,Værdi,Footprint,Bemærkning,Monteres
+Q1,AO3401A,SOT-23,"Valgfri AFE-afbryder (AFE_EN). Standard: ikke monteret, R11 bro i stedet.",Nej (DNP)
+R9,100R,R_0603_1608Metric,Gate-serie,Nej (DNP)
+R10,100k,R_0603_1608Metric,Gate pull-up: AFE slukket indtil GPIO40 trækkes lav,Nej (DNP)
+R11,0R,R_0805_2012Metric,Bro når Q1 ikke er monteret,Ja
+FB1,BLM18PG221SN1 (220R@100MHz),L_0603_1608Metric,Ferrit: adskiller analog forsyning,Ja
+C4,10uF X5R 10V,C_0805_2012Metric,3V3A bulk,Ja
+C5,100nF X7R,C_0603_1608Metric,3V3A HF,Ja
+R1,10k 0.1%,R_0603_1608Metric,VREF-deler (ratiometrisk med DAC),Ja
+R2,10k 0.1%,R_0603_1608Metric,VREF-deler,Ja
+C1,10uF X5R 10V,C_0805_2012Metric,VREF-filter (fc ca. 3 Hz),Ja
+C2,100nF C0G,C_0805_2012Metric,VREF HF,Ja
+R3,100R,R_0603_1608Metric,Mikrofon-forsyningsfilter (fc ca. 16 Hz),Ja
+C3,100uF 6.3V elektrolyt/polymer,CP_Elec_5x5.4,IKKE keramisk (mikrofoni),Ja
+U1,MCP6024-E/SL,SOIC-14_3.9x8.7mm_P1.27mm,"Quad op-amp, 10 MHz GBW, rail-to-rail",Ja
+C10,100nF X7R,C_0603_1608Metric,"U1 afkobling, < 2 mm fra pin 4",Ja
+C11,1uF X7R,C_0603_1608Metric,U1 afkobling,Ja
+U2,MCP6562-E/SN,SOIC-8_3.9x4.9mm_P1.27mm,"Dual komparator, push-pull",Ja
+C12,100nF X7R,C_0603_1608Metric,U2 afkobling,Ja
+U3,MCP6562-E/SN,SOIC-8_3.9x4.9mm_P1.27mm,"Dual komparator, push-pull",Ja
+C13,100nF X7R,C_0603_1608Metric,U3 afkobling,Ja
+U4,MCP4725A0T-E/CH,SOT-23-6,"12-bit DAC, adresse 0x60 (A0=GND). VDD = reference -> forsynes fra 3V3A.",Ja
+C14,100nF X7R,C_0603_1608Metric,U4 afkobling,Ja
+C15,1uF X7R,C_0603_1608Metric,U4 afkobling,Ja
+R4,1k,R_0603_1608Metric,Tærskel-filter (fc ca. 160 Hz),Ja
+C6,1uF C0G 25V,C_1206_3216Metric,"Tærskel-filter, C0G (ingen mikrofoni)",Ja
+R5,4k7,R_0603_1608Metric,I2C pull-up,Ja
+R6,4k7,R_0603_1608Metric,I2C pull-up,Ja
+J6,JST-XH 3-pol,JST_XH_B3B-XH-A_1x03_P2.50mm_Vertical,DS18B20-kabel: 1=GND 2=DQ 3=VDD (føler i strålingsskjold),Ja
+R7,4k7,R_0603_1608Metric,1-Wire pull-up,Ja
+C7,100nF X7R,C_0603_1608Metric,Afkobling ved J6,Ja
+R8,1k,R_0603_1608Metric,Selvtest-puls (GPIO39),Ja
+J7,Heltec WiFi LoRa 32 V3.2 (2x 1x18 hunheader),PinSocket_1x18_P2.54mm (x2),Pinnumre i KiCad-symbolet sættes efter Heltecs officielle V3.2-pinout; her angives GPIO-navn,Ja
+J1,"3,5 mm TRS hunstik (f.eks. CUI SJ-3523-SMT)",Jack_3.5mm_CUI_SJ-3523-SMT_Horizontal,"Mic A: Tip=signal+bias, Ring=mic-retur, Sleeve=skærm",Ja
+D101,PESD5V0S1BL,D_SOD-323,"ESD-beskyttelse, tæt ved jackstik",Ja
+R101,2k2,R_0603_1608Metric,Elektret-bias/belastning,Ja
+R102,100R,R_0603_1608Metric,"RF-filter, serie",Ja
+C101,100pF C0G,C_0603_1608Metric,"RF-filter (ca. 0,7 MHz med kilde)",Ja
+C102,1nF C0G,C_0603_1608Metric,"AC-kobling, HP-pol 1 (1,94 kHz med R03)",Ja
+R103,82k,R_0603_1608Metric,"Indgangsbias, HP-pol 1",Ja
+C106,22pF C0G,C_0603_1608Metric,RF-bypass ved op-amp-indgang,Ja
+C103,2.2pF C0G,C_0603_1608Metric,Selvtest-injektion (ca. 7 mV trin),Ja
+R104,220k,R_0603_1608Metric,Feedback (gain 101 = 40 dB),Ja
+C104,15pF C0G,C_0603_1608Metric,LP-pol 48 kHz,Ja
+R105,2k2,R_0603_1608Metric,Gain-modstand,Ja
+C105,39nF C0G,C_1206_3216Metric,"HP-pol 2 (1,85 kHz). C0G!",Ja
+R106,100R,R_0603_1608Metric,Isolation op-amp -> komparator,Ja
+TP1,Testpunkt,TestPoint_Pad_D1.0mm,Analogt signal kanal A,Ja
+SJ101,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,"Polaritet: 1-2 = negativ trigger (standard), 2-3 = positiv",Ja
+SJ102,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,Polaritet: skal stå som SJx01,Ja
+R107,10k,R_0603_1608Metric,Serie til IN+ (hysterese-deler),Ja
+R108,1M,R_0603_1608Metric,Hysterese ca. 33 mV,Ja
+R109,33R,R_0603_1608Metric,"Serie mod ringning/EMI, ved komparatoren",Ja
+J2,"3,5 mm TRS hunstik (f.eks. CUI SJ-3523-SMT)",Jack_3.5mm_CUI_SJ-3523-SMT_Horizontal,"Mic B: Tip=signal+bias, Ring=mic-retur, Sleeve=skærm",Ja
+D201,PESD5V0S1BL,D_SOD-323,"ESD-beskyttelse, tæt ved jackstik",Ja
+R201,2k2,R_0603_1608Metric,Elektret-bias/belastning,Ja
+R202,100R,R_0603_1608Metric,"RF-filter, serie",Ja
+C201,100pF C0G,C_0603_1608Metric,"RF-filter (ca. 0,7 MHz med kilde)",Ja
+C202,1nF C0G,C_0603_1608Metric,"AC-kobling, HP-pol 1 (1,94 kHz med R03)",Ja
+R203,82k,R_0603_1608Metric,"Indgangsbias, HP-pol 1",Ja
+C206,22pF C0G,C_0603_1608Metric,RF-bypass ved op-amp-indgang,Ja
+C203,2.2pF C0G,C_0603_1608Metric,Selvtest-injektion (ca. 7 mV trin),Ja
+R204,220k,R_0603_1608Metric,Feedback (gain 101 = 40 dB),Ja
+C204,15pF C0G,C_0603_1608Metric,LP-pol 48 kHz,Ja
+R205,2k2,R_0603_1608Metric,Gain-modstand,Ja
+C205,39nF C0G,C_1206_3216Metric,"HP-pol 2 (1,85 kHz). C0G!",Ja
+R206,100R,R_0603_1608Metric,Isolation op-amp -> komparator,Ja
+TP2,Testpunkt,TestPoint_Pad_D1.0mm,Analogt signal kanal B,Ja
+SJ201,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,"Polaritet: 1-2 = negativ trigger (standard), 2-3 = positiv",Ja
+SJ202,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,Polaritet: skal stå som SJx01,Ja
+R207,10k,R_0603_1608Metric,Serie til IN+ (hysterese-deler),Ja
+R208,1M,R_0603_1608Metric,Hysterese ca. 33 mV,Ja
+R209,33R,R_0603_1608Metric,"Serie mod ringning/EMI, ved komparatoren",Ja
+J3,"3,5 mm TRS hunstik (f.eks. CUI SJ-3523-SMT)",Jack_3.5mm_CUI_SJ-3523-SMT_Horizontal,"Mic C: Tip=signal+bias, Ring=mic-retur, Sleeve=skærm",Ja
+D301,PESD5V0S1BL,D_SOD-323,"ESD-beskyttelse, tæt ved jackstik",Ja
+R301,2k2,R_0603_1608Metric,Elektret-bias/belastning,Ja
+R302,100R,R_0603_1608Metric,"RF-filter, serie",Ja
+C301,100pF C0G,C_0603_1608Metric,"RF-filter (ca. 0,7 MHz med kilde)",Ja
+C302,1nF C0G,C_0603_1608Metric,"AC-kobling, HP-pol 1 (1,94 kHz med R03)",Ja
+R303,82k,R_0603_1608Metric,"Indgangsbias, HP-pol 1",Ja
+C306,22pF C0G,C_0603_1608Metric,RF-bypass ved op-amp-indgang,Ja
+C303,2.2pF C0G,C_0603_1608Metric,Selvtest-injektion (ca. 7 mV trin),Ja
+R304,220k,R_0603_1608Metric,Feedback (gain 101 = 40 dB),Ja
+C304,15pF C0G,C_0603_1608Metric,LP-pol 48 kHz,Ja
+R305,2k2,R_0603_1608Metric,Gain-modstand,Ja
+C305,39nF C0G,C_1206_3216Metric,"HP-pol 2 (1,85 kHz). C0G!",Ja
+R306,100R,R_0603_1608Metric,Isolation op-amp -> komparator,Ja
+TP3,Testpunkt,TestPoint_Pad_D1.0mm,Analogt signal kanal C,Ja
+SJ301,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,"Polaritet: 1-2 = negativ trigger (standard), 2-3 = positiv",Ja
+SJ302,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,Polaritet: skal stå som SJx01,Ja
+R307,10k,R_0603_1608Metric,Serie til IN+ (hysterese-deler),Ja
+R308,1M,R_0603_1608Metric,Hysterese ca. 33 mV,Ja
+R309,33R,R_0603_1608Metric,"Serie mod ringning/EMI, ved komparatoren",Ja
+J4,"3,5 mm TRS hunstik (f.eks. CUI SJ-3523-SMT)",Jack_3.5mm_CUI_SJ-3523-SMT_Horizontal,"Mic D: Tip=signal+bias, Ring=mic-retur, Sleeve=skærm",Ja
+D401,PESD5V0S1BL,D_SOD-323,"ESD-beskyttelse, tæt ved jackstik",Ja
+R401,2k2,R_0603_1608Metric,Elektret-bias/belastning,Ja
+R402,100R,R_0603_1608Metric,"RF-filter, serie",Ja
+C401,100pF C0G,C_0603_1608Metric,"RF-filter (ca. 0,7 MHz med kilde)",Ja
+C402,1nF C0G,C_0603_1608Metric,"AC-kobling, HP-pol 1 (1,94 kHz med R03)",Ja
+R403,82k,R_0603_1608Metric,"Indgangsbias, HP-pol 1",Ja
+C406,22pF C0G,C_0603_1608Metric,RF-bypass ved op-amp-indgang,Ja
+C403,2.2pF C0G,C_0603_1608Metric,Selvtest-injektion (ca. 7 mV trin),Ja
+R404,220k,R_0603_1608Metric,Feedback (gain 101 = 40 dB),Ja
+C404,15pF C0G,C_0603_1608Metric,LP-pol 48 kHz,Ja
+R405,2k2,R_0603_1608Metric,Gain-modstand,Ja
+C405,39nF C0G,C_1206_3216Metric,"HP-pol 2 (1,85 kHz). C0G!",Ja
+R406,100R,R_0603_1608Metric,Isolation op-amp -> komparator,Ja
+TP4,Testpunkt,TestPoint_Pad_D1.0mm,Analogt signal kanal D,Ja
+SJ401,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,"Polaritet: 1-2 = negativ trigger (standard), 2-3 = positiv",Ja
+SJ402,SolderJumper_3_Bridged12,SolderJumper-3_P1.3mm_Bridged12_RoundedPad1.0x1.5mm,Polaritet: skal stå som SJx01,Ja
+R407,10k,R_0603_1608Metric,Serie til IN+ (hysterese-deler),Ja
+R408,1M,R_0603_1608Metric,Hysterese ca. 33 mV,Ja
+R409,33R,R_0603_1608Metric,"Serie mod ringning/EMI, ved komparatoren",Ja
+TP5,Testpunkt,TestPoint_Pad_D1.0mm,VREF,Ja
+TP6,Testpunkt,TestPoint_Pad_D1.0mm,+3V3A,Ja
+TP7,Testpunkt,TestPoint_Pad_D1.0mm,VTH,Ja
+TP8,Testpunkt,TestPoint_Pad_D1.0mm,MICBIAS,Ja
+TP9,Testpunkt,TestPoint_Pad_D1.0mm,GND,Ja

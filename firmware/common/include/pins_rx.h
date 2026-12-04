@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // pins_rx.h – basestation (RX). Dokumentation: docs/02-pinout.md §3
 #pragma once
 #include "board_heltec_v3.h"

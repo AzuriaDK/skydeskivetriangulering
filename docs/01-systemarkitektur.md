@@ -247,9 +247,9 @@ Standard er dx = dy = **1600 mm**: mikrofonerne sidder 50 mm uden for hjørnerne
 |---|---|
 | ESP32-S3, CPU 80–160 MHz, Wi-Fi/BT slukket | ca. 25–40 mA |
 | SX1262 i RX (lytter efter downlink) | ca. 5 mA |
-| AFE (4 op-amp-kanaler + 4 komparatorer + DAC) | ca. 1–2 mA |
+| AFE (4 op-amp-kanaler + 4 komparatorer + DAC + elektretter) | ca. 6,5 mA (se [Fase 2 §3.12](09-fase2-afe-og-pcb.md)) |
 | SX1262 TX 14 dBm (ca. 60 ms pr. skud) | ca. 45 mA (kortvarigt) |
-| **Gennemsnit** | **ca. 35–50 mA**, svarende til ca. 60 timer på 2500 mAh |
+| **Gennemsnit** | **ca. 40–55 mA**, svarende til ca. 50 timer på 2500 mAh |
 
 > Light sleep er **ikke** muligt i armeret tilstand, fordi MCPWM kræver APB-clock. Se forslaget om fjernstyret dvale i [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md).
 

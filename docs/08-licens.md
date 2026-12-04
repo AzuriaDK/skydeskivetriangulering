@@ -1,6 +1,6 @@
 # Licens – overvejelser og anbefaling
 
-> Status: **anbefaling, afventer ejerens valg (ADR-014)**. Dette er ikke juridisk rådgivning.
+> Status: **besluttet 2026-12-05 (ADR-014): GPL-3.0-or-later + CERN-OHL-S-2.0 + CC BY-SA 4.0.** Dette er ikke juridisk rådgivning.
 
 ## 1. Anbefaling
 

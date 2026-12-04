@@ -37,7 +37,7 @@
 | V3.0 | GPIO37 = **LOW** |
 | V3.1 / V3.2 | GPIO37 = **HIGH** (ændret i V3.1 iflg. Heltecs hardware-log) |
 
-Firmwaren styrer dette med `HELTEC_V3_REV` i `board_heltec_v3.h`. **Revisionen står trykt på printet.**
+Firmwaren styrer dette med `HELTEC_V3_REV` i `board_heltec_v3.h`. **Projektets boards er V3.2** (ADR-017), så standardværdien er 32 og ADC_Ctrl = HIGH.
 
 ### Frie og sikre GPIO'er
 

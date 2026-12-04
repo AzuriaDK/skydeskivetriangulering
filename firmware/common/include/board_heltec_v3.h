@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // board_heltec_v3.h – interne pins på Heltec WiFi LoRa 32 V3 / V3.1 / V3.2
 // IKKE kompatibel med Heltec V4. Dokumentation: docs/02-pinout.md
 #pragma once

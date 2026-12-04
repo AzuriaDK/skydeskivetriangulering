@@ -4,8 +4,8 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 
 - Skive: 150 × 150 cm, 4 mikrofoner i hjørnerne
 - Skiveenhed (TX): Heltec WiFi LoRa 32 V3 (ESP32-S3 + SX1262), analog front-end, MCPWM hardware-capture (12,5 ns opløsning), TDoA-solver
-- Basestation (RX): Heltec WiFi LoRa 32 V3, Wi-Fi Access Point på `192.168.100.1` med dark-mode web-UI (WebSockets) på mobil/tablet ved skytten
-- Radio: LoRa 869,525 MHz (EU g3-subbånd, 10 % duty cycle) mellem skive og skytte. **Under overvejelse:** Wi-Fi via UniFi, se [transportvalg](docs/06-transport-wifi-vs-lora.md).
+- Basestation (RX): Heltec WiFi LoRa 32 V3, på UniFi-Wi-Fi som klient (fallback: eget AP på `192.168.100.1`) med dark-mode web-UI (WebSockets) på mobil/tablet ved skytten
+- Radio: LoRa 869,525 MHz (EU g3-subbånd, 10 % duty cycle) mellem skive og basestation. Basestationen kobler sig på UniFi-Wi-Fi (fallback: eget AP 192.168.100.1). Se [transportvalg](docs/06-transport-wifi-vs-lora.md).
 - Ammunition: **.22LR** standard velocity uden lyddæmper på korte afstande (træfstøj, underlydstilstand) og **5.56 / .308** på op til 300 m (chokbølge, overlydstilstand med automatisk hastighedsestimat)
 
 ```
@@ -21,8 +21,8 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 
 | Fase | Indhold | Status |
 |---|---|---|
-| **1** | Pinout & systemarkitektur | ✅ Kernebeslutninger truffet (ADR-002–004, 009–011). Få åbne punkter tilbage, se [beslutninger](docs/05-beslutninger.md). |
-| 2 | Analog front-end & PCB (KiCad) | ⏳ Ikke startet |
+| **1** | Pinout & systemarkitektur | ✅ Afsluttet |
+| **2** | Analog front-end & PCB (KiCad) | 🟡 Udkast klar til godkendelse – [docs/09](docs/09-fase2-afe-og-pcb.md), [netliste](hardware/afe-netliste.csv), [BOM](hardware/afe-bom.csv) |
 | 3 | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | ⏳ Ikke startet |
 | 4 | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | ⏳ Ikke startet |
 
@@ -38,6 +38,7 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 | [docs/06-transport-wifi-vs-lora.md](docs/06-transport-wifi-vs-lora.md) | Wi-Fi (UniFi) vs. LoRa: linkbudget, sammenligning, anbefaling (hybrid) |
 | [docs/07-mekanik-og-mikrofonplacering.md](docs/07-mekanik-og-mikrofonplacering.md) | Mikrofongeometri, opmåling, beskyttelse, kabler, .22LR-bagplade |
 | [docs/08-licens.md](docs/08-licens.md) | Licensvalg og tredjepartsbiblioteker |
+| [docs/09-fase2-afe-og-pcb.md](docs/09-fase2-afe-og-pcb.md) | **Fase 2:** AFE-kredsløb med beregninger, frekvensgang, tærskler, PCB-layoutregler, bring-up |
 | [THIRD_PARTY.md](THIRD_PARTY.md) | Liste over tredjepartsbiblioteker og deres licenser |
 | [docs/00-bom.md](docs/00-bom.md) | Låst stykliste (BOM) |
 
@@ -56,7 +57,9 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 skydeskivetriangulering/
 ├── docs/                    Specifikation pr. fase
 ├── hardware/
-│   └── kicad/               Fase 2: skema + PCB for AFE-print
+│   ├── afe-netliste.csv     Fase 2: forbindelsestabel (genereret)
+│   ├── afe-bom.csv          Fase 2: stykliste (genereret)
+│   └── kicad/               KiCad-projekt (tegnes ud fra netlisten)
 ├── firmware/
 │   ├── common/include/      Delte headers (protokol, pins)
 │   ├── tx/                  Fase 3: PlatformIO-projekt, skiveenhed
@@ -66,4 +69,8 @@ skydeskivetriangulering/
 
 ## Licens
 
-Ikke valgt endnu. Anbefaling: GPL-3.0-or-later (software), CERN-OHL-S-2.0 (hardware), CC BY-SA 4.0 (dokumentation). Se [docs/08-licens.md](docs/08-licens.md).
+- Software (`firmware/`, `tools/`): **GPL-3.0-or-later** – se [LICENSE](LICENSE)
+- Hardware (`hardware/`): **CERN-OHL-S-2.0** – se [hardware/LICENSE.md](hardware/LICENSE.md)
+- Dokumentation (`docs/`): **CC BY-SA 4.0** – se [docs/LICENSE.md](docs/LICENSE.md)
+
+Baggrund: [docs/08-licens.md](docs/08-licens.md). Tredjepartsbiblioteker: [THIRD_PARTY.md](THIRD_PARTY.md).

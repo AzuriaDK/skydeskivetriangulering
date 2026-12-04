@@ -1,6 +1,6 @@
 # Transport: Wi-Fi (UniFi) vs. LoRa
 
-> Status: **åben beslutning (ADR-013)**. Ejeren overvejer Wi-Fi via et UniFi Swiss Army Knife Ultra (UK-Ultra) i stedet for LoRa.
+> Status: **besluttet 2026-12-05 (ADR-013): hybrid** – LoRa mellem skive og basestation, basestationen på UniFi-Wi-Fi som klient med eget AP som fallback.
 
 ## 1. Forudsætninger
 

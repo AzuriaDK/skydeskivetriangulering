@@ -8,25 +8,26 @@
 | ADR-002 | Tærskel via **1× MCP4725 DAC** (fælles) frem for 4 trimpots | ✅ Besluttet 2026-12-04 | Fjernjustering fra skydepladsen, automatisk støjkalibrering, ingen temperaturdrift. Pris: én fælles tærskel, så kanalerne matches med 1 %-modstande. Hver komparator får sin egen seriemodstand fra DAC'en, så hysteresen ikke kobler mellem kanalerne. |
 | ADR-003 | **Krydsreference**: Mic A capturés i både MCPWM-gruppe 0 og 1 | ✅ Besluttet 2026-12-04 (verificeres ved bring-up) | Løser fase-offset mellem de to capture-timere ved hvert skud. Kræver verifikation ved bring-up (se [forslag E3](04-forslag-og-udvidelser.md)). |
 | ADR-004 | Solver bruger **c_eff = c / √(1 − (c/v)²)** i overlydstilstand og c i underlydstilstand | ✅ Besluttet 2026-12-04 | Chokbølge fra 5.56/.308. Uden korrektion: 6–35 % skalafejl. |
-| ADR-005 | Position beregnes på **TX**, rå TDoA sendes med | 🟡 Foreslået | Mindre afhængighed af radiolinket, men genberegning er stadig mulig. |
-| ADR-006 | LoRa **869,525 MHz, SF7/125 kHz**, ACK + retry | 🟡 Foreslået | 10 % duty-subbånd, ca. 62 ms pr. skud. |
-| ADR-007 | Wi-Fi, BT og OLED **slukket** på TX under drift | 🟡 Foreslået | Støj, ISR-latens og strøm. |
-| ADR-008 | MCP4725 på **separat I2C-bus** (GPIO41/42) | 🟡 Foreslået | Undgår blokering af bussen, når Vext/OLED er slukket. |
+| ADR-005 | Position beregnes på **TX**, rå TDoA sendes med | ✅ Accepteret med Fase 1 (2026-12-05) | Mindre afhængighed af radiolinket, men genberegning er stadig mulig. |
+| ADR-006 | LoRa **869,525 MHz, SF7/125 kHz**, ACK + retry | ✅ Accepteret med Fase 1 (2026-12-05) | 10 % duty-subbånd, ca. 62 ms pr. skud. |
+| ADR-007 | Wi-Fi, BT og OLED **slukket** på TX under drift | ✅ Accepteret med Fase 1 (2026-12-05) | Støj, ISR-latens og strøm. |
+| ADR-008 | MCP4725 på **separat I2C-bus** (GPIO41/42) | ✅ Accepteret med Fase 1 (2026-12-05) | Undgår blokering af bussen, når Vext/OLED er slukket. |
 | ADR-009 | Vindue maks. 8 ms med **tidlig lukning ved 4/4**, lockout 1000 ms efter gyldigt skud, **kort re-arm (2 ms) efter afvist hændelse** | ✅ Besluttet 2026-12-04 | Kræves for .22LR, hvor kuglen ankommer ca. 5 ms efter mundingsknaldet på 25 m. Se [arkitektur §5.4](01-systemarkitektur.md#54-vinduet-lukkes-tidligt-og-afviste-hændelser-giver-hurtig-re-arm). |
 | ADR-010 | **Ammunitionsprofiler**: `MODE_SUPERSONIC` (5.56/.308) og `MODE_SUBSONIC` (.22LR), valgt i web-UI. Feltet `mode` i `PktConfig`. | ✅ Besluttet 2026-12-04 | Brugerens anvendelse: .22LR på korte afstande, 5.56/.308 på lange. Se [arkitektur §11](01-systemarkitektur.md#11-ammunitionsprofiler). |
 | ADR-011 | **Seriebaseret automatisk estimat af c_eff** i riffeltilstand er et krav (tidligere forslag A2) | ✅ Besluttet 2026-12-04 | Ved 450–600 m/s ved skiven giver 5 % fejl i v 18–52 mm positionsfejl. |
-| ADR-013 | **Transport**: Hybrid – LoRa skive → skytte, basestation på UniFi-Wi-Fi som klient med eget AP som fallback. Transportlag abstraheres i firmware. | 🟡 Foreslået, afventer ejer | Se [06-transport-wifi-vs-lora.md](06-transport-wifi-vs-lora.md). Ren Wi-Fi er muligt, men marginalt på 300 m med lav skærmet placering, giver RF-støj under capture og 2–3× strømforbrug. |
-| ADR-014 | **Licens**: GPL-3.0-or-later + CERN-OHL-S-2.0 + CC BY-SA 4.0 | 🟡 Foreslået, afventer ejer | Se [08-licens.md](08-licens.md) |
+| ADR-013 | **Transport**: Hybrid – LoRa skive → skytte, basestation på UniFi-Wi-Fi som klient med eget AP som fallback. Transportlag abstraheres i firmware. | ✅ Besluttet 2026-12-05 (hybrid) | Se [06-transport-wifi-vs-lora.md](06-transport-wifi-vs-lora.md). Ren Wi-Fi er muligt, men marginalt på 300 m med lav skærmet placering, giver RF-støj under capture og 2–3× strømforbrug. |
+| ADR-014 | **Licens**: GPL-3.0-or-later + CERN-OHL-S-2.0 + CC BY-SA 4.0 | ✅ Besluttet 2026-12-05 | Se [08-licens.md](08-licens.md) |
+| ADR-017 | **Hardware-revision V3.2**: ADC_Ctrl (GPIO37) = HIGH for batterimåling. `HELTEC_V3_REV = 32`. | ✅ Afklaret 2026-12-05 | Ejerens boards |
+| ADR-018 | **Komparatorpolaritet vælges med lodde-jumpere** (SJn01/SJn02). Standard: negativ trigger. | 🟡 Foreslået (Fase 2) | Elektretkapslers polaritet bekræftes ved bring-up |
+| ADR-019 | **Forslag med i projektet** (anbefalet minimum): A1, A2, A3, A7, B1, B3, B6, D1, D2, E1, E5 | ✅ Standard 2026-12-05 | Ejeren har ikke fravalgt nogen. Kan ændres. |
 | ADR-015 | **Mikrofonkvadrat 1600 × 1600 mm**, 30–50 mm foran papiret, samme plan ±2 mm. Opmåling af 6 afstande. | ✅ Besluttet 2026-12-04 | Ejeren følger anvisningerne. Se [07-mekanik](07-mekanik-og-mikrofonplacering.md). |
 | ADR-016 | Maks. afstand 300 m for 5.56/.308. .22LR standard velocity uden lyddæmper. | ✅ Afklaret 2026-12-04 | Ingen transonisk problematik for riflerne. Mundingsknald er hovedudfordringen for .22LR. |
-| ADR-012 | AFE-filter: højpas ca. 2 kHz (2. orden), lavpas ca. 25 kHz. Forstærkning dimensioneres efter .22LR-træfstøj; mætning ved riffel-chokbølge accepteres. | 🟡 Input til Fase 2 | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
+| ADR-012 | AFE-filter: 2 HP-poler ved ca. 1,9 kHz (−3 dB ved ca. 2,9 kHz), LP **48 kHz** (ændret fra 25 kHz), forstærkning 40 dB. Mætning ved riffel-chokbølge accepteres. | ✅ Fastlagt i Fase 2 (se [09](09-fase2-afe-og-pcb.md)) | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
 
 ## Åbne spørgsmål
 
-1. **Transport (ADR-013):** Hybrid (anbefalet), ren LoRa med eget AP, eller ren Wi-Fi via UniFi?
-2. **Licens (ADR-014):** GPL-sættet (anbefalet) eller MIT-sættet?
-3. **Hardware-revision:** Er dine Heltec-boards V3.0, V3.1 eller V3.2? Det afgør ADC_Ctrl-polariteten.
-4. **Forslag:** Hvilke punkter fra [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md) skal med? Anbefalet minimum: A1, A3, A7, B1, B3 (selvtest), B6, D1, D2, E1, E5.
+1. **Fase 2:** Godkendelse af AFE-design og layoutregler ([09-fase2-afe-og-pcb.md](09-fase2-afe-og-pcb.md)).
+2. **Mikrofonkapsel:** Præcis type/datablad for de kapsler, du har (følsomhed og maks. SPL), for at bekræfte gain.
 
 ### Afklaret
 
@@ -36,6 +37,9 @@
 - ~~.22-ammunition~~: standard velocity (ADR-016).
 - ~~Lyddæmper~~: nej (ADR-016).
 - ~~Mikrofonplacering~~: efter anvisning (ADR-015).
+- ~~Transport~~: hybrid (ADR-013).
+- ~~Licens~~: GNU/GPL-sættet (ADR-014).
+- ~~Hardware-revision~~: V3.2 (ADR-017).
 
 ## Rettelser i forhold til den første chatversion af Fase 1
 

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // pins_tx.h – skiveenhed (TX). Dokumentation: docs/02-pinout.md §2
 #pragma once
 #include "board_heltec_v3.h"

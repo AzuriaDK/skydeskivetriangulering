@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // protocol.h – fælles binær LoRa-protokol for skydeskivetriangulering
 // Bruges af både TX (skiveenhed) og RX (basestation).
 // Dokumentation: docs/03-lora-protokol.md
