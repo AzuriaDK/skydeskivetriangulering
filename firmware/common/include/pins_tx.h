@@ -23,3 +23,7 @@
 #define PIN_AFE_EN   40     // AFE-forsyning til/fra (P-FET)
 
 // Reserve: 2 (ADC1 – kabel/bias-detektion), 33, 34, 47, 48
+
+// --- Standardgeometri (docs/07-mekanik-og-mikrofonplacering.md) ---
+#define MIC_DX_DEFAULT_MM 1600   // mikrofonkvadrat, centrum til centrum
+#define MIC_DY_DEFAULT_MM 1600

@@ -40,7 +40,7 @@ En kraftig puls krydser tærsklen før en svag. Firmwaren kan korrigere med en m
 ### A7. 🔴 Ballistisk forudsigelse af hastighed ved skiven
 I web-UI'et indtastes mundingshastighed, BC (G1/G7) og afstand. RX beregner den forventede hastighed ved skiven med en simpel punktmasse-model og sender den som startgæt i `v_bullet`. Seriefittet (A2) finjusterer derefter. Det giver et godt startgæt for de første skud i en serie, hvor seriefittet endnu ikke har data. Profiler gemmes pr. våben/ammunition, f.eks. ".308 175 SMK" og "5.56 M193".
 
-### A8. 🟠 5. mikrofon til lange afstande
+### A8. 🟢 5. mikrofon til lange afstande (lav prioritet ved ≤ 300 m)
 En ekstra mikrofon midt på overkanten giver redundans pr. skud (5 ligninger, 4 ukendte), så c_eff og et residual kan bestemmes **for hvert enkelt skud**. MCPWM gruppe 1 CAP2 er fri. Kræver en ekstra op-amp- og komparatorkanal (f.eks. MCP6021 + MCP6561), dvs. en BOM-ændring. Kan forberedes som ubestykket footprint på printet i Fase 2.
 
 ## B. Robusthed i felten
@@ -68,7 +68,9 @@ IP65-kasse, kabelforskruninger eller panelmonterede vandtætte jackstik, og en l
 ### B6. 🔴 Stiv bagplade til .22LR
 Placér 3–4 mm Coroplast eller hård pap direkte bag skivepapiret. Et .22-projektil gennem kun papir giver et svagt, dæmpet "puf", mens en stiv plade giver et skarpt, bredbåndet knæk, som er lettere at detektere og tidsstemple. Bagpladen udskiftes efter behov. Pladen bør være af samme type hver gang, så tærsklen passer.
 
-### B7. 🟠 Lyddæmper
+### B7. ⛔ Lyddæmper (fravalgt af ejeren)
+> Bevaret til reference. Uden lyddæmper bliver B6, filteret (ADR-012) og feltforsøget (E5) vigtigere.
+
 Med lyddæmper reduceres mundingsknaldet typisk 20–30 dB. For .22LR på 25–50 m er det det mest effektive enkelttiltag mod falske triggere, fordi knaldet ellers ankommer få ms før træffet og kan være kraftigere end træfstøjen.
 
 ### B8. 🟠 Ammunitionsadvarsel i UI

@@ -23,6 +23,12 @@
 | 1 | LiPo eller USB-powerbank | Forsyning |
 | (1) | Aktiv buzzer + NPN | Valgfri lydkvittering ved træf |
 
+## Netværk (ejerens eksisterende udstyr)
+
+| Antal | Komponent | Funktion | Note |
+|---|---|---|---|
+| (1) | Ubiquiti UniFi Swiss Army Knife Ultra (UK-Ultra) | Wi-Fi ved skydepladsen | Se [06-transport-wifi-vs-lora.md](06-transport-wifi-vs-lora.md) – transportvalget er åbent (ADR-013) |
+
 ## Antenner
 
 Den medfølgende 868 MHz-antenne er tilstrækkelig til normale baneafstande (≤ 1 km med frit udsyn). Antennen skal **altid** være tilsluttet, før SX1262 sender.

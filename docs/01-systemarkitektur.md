@@ -132,7 +132,7 @@ Modellen forudsætter vinkelret gennemgang. Ved en skrå bane, f.eks. skydning n
 
 ### 5.1 Geometri
 
-Diagonalen på 150 × 150 cm er 2,12 m. Den maksimale TDoA i værste fald (underlyd, c = 343 m/s) er derfor **6,2 ms**.
+Med mikrofonkvadrat 1600 × 1600 mm (se [07-mekanik](07-mekanik-og-mikrofonplacering.md)) er diagonalen 2,26 m. Den maksimale TDoA i værste fald (underlyd, c = 343 m/s) er derfor **6,6 ms**.
 
 ### 5.2 Parametre
 
@@ -239,7 +239,7 @@ Origo ligger i skivens centrum. +x peger mod højre og +y opad, **set fra skytte
   D (−dx/2, −dy/2)          C (+dx/2, −dy/2)
 ```
 
-Standard er dx = dy = 1500 mm. Værdierne kan konfigureres via `PktConfig`, hvis mikrofonerne monteres uden for papiret.
+Standard er dx = dy = **1600 mm**: mikrofonerne sidder 50 mm uden for hjørnerne af det 1500 × 1500 mm store papir. Se [07-mekanik-og-mikrofonplacering.md](07-mekanik-og-mikrofonplacering.md). Værdierne kan konfigureres via `PktConfig`.
 
 ## 10. Strømforbrug (estimat, TX)
 
@@ -255,7 +255,7 @@ Standard er dx = dy = 1500 mm. Værdierne kan konfigureres via `PktConfig`, hvis
 
 ## 11. Ammunitionsprofiler
 
-Afklaret: **.22LR på korte afstande, 5.56 og .308 på lange.** De to typer stiller vidt forskellige krav, så firmwaren får en **tilstand** (`mode` i `PktConfig`), der vælges i web-UI'et.
+Afklaret: **.22LR (standard velocity, uden lyddæmper) på korte afstande, 5.56 og .308 på op til 300 m.** De to typer stiller vidt forskellige krav, så firmwaren får en **tilstand** (`mode` i `PktConfig`), der vælges i web-UI'et.
 
 | Tilstand | Ammunition | Lydkilde mikrofonerne hører | Solver-model |
 |---|---|---|---|
@@ -274,6 +274,8 @@ Hastigheden **ved skiven** falder meget med afstanden. Tabellen giver vejledende
 | 600 m | ca. 400–480 m/s ⚠️ | ca. 490–520 m/s |
 | 800 m | transonisk ⚠️ | ca. 420–440 m/s ⚠️ |
 
+**Ejerens brug: maks. 300 m.** Hastigheden ved skiven er derfor altid ≥ ca. 600 m/s, og det transoniske område er ikke relevant. Rækkerne for 600 og 800 m er kun med som reference.
+
 **Følsomheden for fejl i v stiger kraftigt, når kuglen nærmer sig lydens hastighed:**
 
 ```
@@ -286,13 +288,13 @@ dc_eff / c_eff = − (c/v)² / (1 − (c/v)²) · dv/v
 | 600 m/s | 0,49 | 2,5 % | ca. 18 mm |
 | 450 m/s | 1,39 | 7,0 % | ca. 52 mm |
 
-**Konsekvens:** På lange afstande er en indtastet v_bullet ikke præcis nok. Projektilhastigheden **skal estimeres automatisk** (se §11.3), og den indtastede værdi bruges kun som startgæt.
+**Konsekvens ved ≤ 300 m:** Faktoren er højst ca. 0,5, så 5 % fejl i v giver højst ca. 18 mm ved kanten. Det er acceptabelt med en god indtastet værdi (forslag A7), men det automatiske seriefit (§11.3) bevares, fordi det gør resultatet uafhængigt af, hvor præcist man kender ammunitionen.
 
-**Transonisk grænse:** Under ca. Mach 1,2 (ca. 410 m/s) bliver chokbølgen svag og løsrevet, og modellen bliver upålidelig. Firmwaren sætter `FLAG_LOWQUAL`, og UI'et advarer, hvis `v_bullet < 1,2·c`. I praksis rækker systemet for 5.56 til ca. 500–600 m og for .308 til ca. 800 m.
+**Transonisk grænse:** Under ca. Mach 1,2 (ca. 410 m/s) bliver chokbølgen svag og løsrevet, og modellen bliver upålidelig. Firmwaren sætter `FLAG_LOWQUAL`, og UI'et advarer, hvis `v_bullet < 1,2·c`. Det er ikke relevant ved ≤ 300 m, men systemet kan teknisk bruges til ca. 500–600 m (5.56) og ca. 800 m (.308).
 
 ### 11.2 .22LR på kort afstand – den svære del
 
-**Problem 1: Der er ingen chokbølge.** Match- og standard-.22LR flyver med ca. 320–330 m/s, altså under lydens hastighed. Mikrofonerne hører kun **træfstøjen**, når kuglen slår igennem papir og bagplade. Det er en punktkilde i træfpunktet, hvilket matematisk er det nemme tilfælde, men signalet er **langt svagere** end en riffels chokbølge.
+**Problem 1: Der er ingen chokbølge.** Standard velocity-.22LR (ejerens ammunition) har ca. 320–340 m/s ved mundingen fra en riffelpibe og er på 25–50 m bremset til ca. 300–320 m/s, altså under lydens hastighed ved skiven. Mikrofonerne hører kun **træfstøjen**, når kuglen slår igennem papir og bagplade. Det er en punktkilde i træfpunktet, hvilket matematisk er det nemme tilfælde, men signalet er **langt svagere** end en riffels chokbølge.
 
 **Problem 2: Mundingsknaldet ankommer først.** Lyden er hurtigere end kuglen:
 
@@ -313,7 +315,8 @@ På 25 m kan mundingsknaldet ved skiven desuden være **kraftigere** end selve t
 3. **Profil-afhængig tærskel.** `MODE_SUBSONIC` bruger lavere tærskel og højere forstærkning end riffeltilstanden. DAC'en (ADR-002) gør det muligt at skifte fra web-UI'et.
 4. **Mekanisk forstærkning af træflyden.** En stiv bagplade (f.eks. 3–4 mm Coroplast eller hård pap) direkte bag papiret giver et skarpt "knæk" frem for et dæmpet "puf". Se forslag B6.
 5. **Advarsel om ammunition.** UI'et anbefaler standard/match-ammunition (≤ 330 m/s) og advarer, hvis `v_bullet` ligger i det transoniske område ved aktuel temperatur.
-6. **Lyddæmper på riflen** reducerer mundingsknaldet markant og er meget udbredt. Det er det mest effektive enkelttiltag. Se forslag B7.
+6. **Ingen lyddæmper (afklaret).** Mundingsknaldet er derfor fuldt kraftigt ved skiven, og punkt 1, 2 og 4 er **obligatoriske**. Feltforsøget (E5) er særligt vigtigt.
+7. **MODE_AUTO til .22LR:** Standard velocity kan om vinteren være marginalt overlyd de første meter efter mundingen. Ved skiven er den underlyd ned til ca. −25 °C, så underlydsmodellen gælder. Firmwaren kan desuden afprøve begge modeller og vælge den med lavest residual.
 
 > **Risiko:** .22LR er systemets mest usikre anvendelse og skal **feltafprøves tidligt** med prototype-AFE'en, før printet bestilles (se forslag E5). Riffeldelen er velkendt teknik (samme princip som ShotMarker).
 

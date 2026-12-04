@@ -15,19 +15,27 @@
 | ADR-009 | Vindue maks. 8 ms med **tidlig lukning ved 4/4**, lockout 1000 ms efter gyldigt skud, **kort re-arm (2 ms) efter afvist hændelse** | ✅ Besluttet 2026-12-04 | Kræves for .22LR, hvor kuglen ankommer ca. 5 ms efter mundingsknaldet på 25 m. Se [arkitektur §5.4](01-systemarkitektur.md#54-vinduet-lukkes-tidligt-og-afviste-hændelser-giver-hurtig-re-arm). |
 | ADR-010 | **Ammunitionsprofiler**: `MODE_SUPERSONIC` (5.56/.308) og `MODE_SUBSONIC` (.22LR), valgt i web-UI. Feltet `mode` i `PktConfig`. | ✅ Besluttet 2026-12-04 | Brugerens anvendelse: .22LR på korte afstande, 5.56/.308 på lange. Se [arkitektur §11](01-systemarkitektur.md#11-ammunitionsprofiler). |
 | ADR-011 | **Seriebaseret automatisk estimat af c_eff** i riffeltilstand er et krav (tidligere forslag A2) | ✅ Besluttet 2026-12-04 | Ved 450–600 m/s ved skiven giver 5 % fejl i v 18–52 mm positionsfejl. |
+| ADR-013 | **Transport**: Hybrid – LoRa skive → skytte, basestation på UniFi-Wi-Fi som klient med eget AP som fallback. Transportlag abstraheres i firmware. | 🟡 Foreslået, afventer ejer | Se [06-transport-wifi-vs-lora.md](06-transport-wifi-vs-lora.md). Ren Wi-Fi er muligt, men marginalt på 300 m med lav skærmet placering, giver RF-støj under capture og 2–3× strømforbrug. |
+| ADR-014 | **Licens**: GPL-3.0-or-later + CERN-OHL-S-2.0 + CC BY-SA 4.0 | 🟡 Foreslået, afventer ejer | Se [08-licens.md](08-licens.md) |
+| ADR-015 | **Mikrofonkvadrat 1600 × 1600 mm**, 30–50 mm foran papiret, samme plan ±2 mm. Opmåling af 6 afstande. | ✅ Besluttet 2026-12-04 | Ejeren følger anvisningerne. Se [07-mekanik](07-mekanik-og-mikrofonplacering.md). |
+| ADR-016 | Maks. afstand 300 m for 5.56/.308. .22LR standard velocity uden lyddæmper. | ✅ Afklaret 2026-12-04 | Ingen transonisk problematik for riflerne. Mundingsknald er hovedudfordringen for .22LR. |
 | ADR-012 | AFE-filter: højpas ca. 2 kHz (2. orden), lavpas ca. 25 kHz. Forstærkning dimensioneres efter .22LR-træfstøj; mætning ved riffel-chokbølge accepteres. | 🟡 Input til Fase 2 | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
 
-## Åbne spørgsmål (skal besvares før Fase 2)
+## Åbne spørgsmål
 
-1. ~~ADR-002 godkendt?~~ Overladt til designeren, og MCP4725 er valgt.
-2. ~~ADR-003 godkendt?~~ Overladt til designeren, og krydsreferencen er valgt.
-3. ~~Kalibre?~~ **.22LR på korte afstande, 5.56 og .308 på lange.** Se ADR-010–012.
-4. **Hardware-revision:** Er dine Heltec-boards V3.0, V3.1 eller V3.2? Det afgør ADC_Ctrl-polariteten.
-5. **Mikrofonplacering:** Præcis i papirets hjørner (1500 × 1500 mm) eller på en større ramme uden for papiret?
-6. **Licens:** MIT (kode) + CERN-OHL-S (hardware)? Eller noget andet?
-7. **Forslag:** Hvilke punkter fra [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md) skal med i Fase 2–4? Anbefalet minimum: A1, A3, A7, B1, B3 (selvtest), B6, D1, D2, E1, E5. (A2 er nu et krav, se ADR-011.)
-8. **.22LR-ammunition:** Hvilken type bruges (standard/match ca. 320–330 m/s eller high velocity ca. 370+ m/s)? HV er transonisk ved skiven og bør undgås.
-9. **Lyddæmper:** Skydes der med lyddæmper på .22 og/eller rifler? Det letter .22-detektionen markant.
+1. **Transport (ADR-013):** Hybrid (anbefalet), ren LoRa med eget AP, eller ren Wi-Fi via UniFi?
+2. **Licens (ADR-014):** GPL-sættet (anbefalet) eller MIT-sættet?
+3. **Hardware-revision:** Er dine Heltec-boards V3.0, V3.1 eller V3.2? Det afgør ADC_Ctrl-polariteten.
+4. **Forslag:** Hvilke punkter fra [04-forslag-og-udvidelser.md](04-forslag-og-udvidelser.md) skal med? Anbefalet minimum: A1, A3, A7, B1, B3 (selvtest), B6, D1, D2, E1, E5.
+
+### Afklaret
+
+- ~~ADR-002/003~~: Overladt til designeren, og MCP4725 og krydsreferencen er valgt.
+- ~~Kalibre~~: .22LR på korte afstande, 5.56/.308 på lange (ADR-010).
+- ~~Afstand~~: maks. 300 m (ADR-016).
+- ~~.22-ammunition~~: standard velocity (ADR-016).
+- ~~Lyddæmper~~: nej (ADR-016).
+- ~~Mikrofonplacering~~: efter anvisning (ADR-015).
 
 ## Rettelser i forhold til den første chatversion af Fase 1
 
