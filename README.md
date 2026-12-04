@@ -23,8 +23,12 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 |---|---|---|
 | **1** | Pinout & systemarkitektur | ✅ Afsluttet |
 | **2** | Analog front-end & PCB (KiCad) | ✅ Godkendt – [docs/09](docs/09-fase2-afe-og-pcb.md), [netliste](hardware/afe-netliste.csv), [BOM](hardware/afe-bom.csv) |
-| **3** | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | 🟡 Udkast klar – [docs/10](docs/10-fase3-firmware-tx.md), [firmware/tx](firmware/tx). Solver testet på PC, ikke bygget på hardware endnu. |
-| 4 | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | ⏳ Ikke startet |
+| **3** | Firmware TX (PlatformIO, MCPWM capture, TDoA-solver, seriel testtilstand) | ✅ Godkendt – [docs/10](docs/10-fase3-firmware-tx.md), [firmware/tx](firmware/tx) |
+| **4** | Firmware & web-UI RX (RadioLib, AsyncWebServer, WebSockets, LittleFS) | 🟡 Udkast klar – [docs/11](docs/11-fase4-rx-og-webui.md), [firmware/rx](firmware/rx) |
+
+> Ingen af firmwarene er endnu bygget med PlatformIO eller kørt på hardware. Beregningerne er testet på PC (C++ og JavaScript), web-UI'et i en headless browser.
+
+![Web-UI](docs/img/webui-desktop.png)
 
 ## Dokumentation
 
@@ -40,6 +44,7 @@ DIY akustisk elektronisk skydeskive baseret på **TDoA (Time Difference of Arriv
 | [docs/08-licens.md](docs/08-licens.md) | Licensvalg og tredjepartsbiblioteker |
 | [docs/09-fase2-afe-og-pcb.md](docs/09-fase2-afe-og-pcb.md) | **Fase 2:** AFE-kredsløb med beregninger, frekvensgang, tærskler, PCB-layoutregler, bring-up |
 | [docs/10-fase3-firmware-tx.md](docs/10-fase3-firmware-tx.md) | **Fase 3:** TX-firmware – moduler, capture, skudlogik, solver, testresultater, CLI/testtilstand, bring-up |
+| [docs/11-fase4-rx-og-webui.md](docs/11-fase4-rx-og-webui.md) | **Fase 4:** basestation og web-UI – opstart, Wi-Fi, funktioner, WebSocket-protokol, genberegning i browser, test |
 | [THIRD_PARTY.md](THIRD_PARTY.md) | Liste over tredjepartsbiblioteker og deres licenser |
 | [docs/00-bom.md](docs/00-bom.md) | Låst stykliste (BOM) |
 
@@ -64,7 +69,7 @@ skydeskivetriangulering/
 ├── firmware/
 │   ├── common/include/      Delte headers (protokol, pins)
 │   ├── tx/                  Fase 3: PlatformIO-projekt, skiveenhed (test/host = PC-tests)
-│   └── rx/                  Fase 4: PlatformIO-projekt, basestation + web-UI
+│   └── rx/                  Fase 4: PlatformIO-projekt, basestation + web-UI (web/ = HTML/JS)
 └── tools/                   Simulator/testvektorer (Python) til TDoA-matematik
 ```
 

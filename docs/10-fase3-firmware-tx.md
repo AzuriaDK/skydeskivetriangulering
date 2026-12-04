@@ -1,6 +1,6 @@
 # Fase 3 – Firmware til skiveenheden (TX)
 
-> Status: **udkast til godkendelse**. Solver og skudlogik er testet på PC ([`firmware/tx/test/host`](../firmware/tx/test/host)). Hardware-delen er syntakstjekket, men **endnu ikke bygget med PlatformIO eller kørt på et board**. Det sker ved første bring-up.
+> Status: **godkendt 2026-12-05**. Solver og skudlogik er testet på PC ([`firmware/tx/test/host`](../firmware/tx/test/host)). Hardware-delen er syntakstjekket, men **endnu ikke bygget med PlatformIO eller kørt på et board**. Det sker ved første bring-up.
 
 ## 1. Byg og flash
 

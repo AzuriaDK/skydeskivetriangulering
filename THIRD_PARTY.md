@@ -9,5 +9,6 @@ Opdateres, når afhængigheder tilføjes i Fase 3/4. Se [docs/08-licens.md](docs
 | RadioLib | TX, RX | MIT | https://github.com/jgromes/RadioLib |
 | ESPAsyncWebServer (ESP32Async) | RX | LGPL-3.0 | https://github.com/ESP32Async/ESPAsyncWebServer |
 | AsyncTCP (ESP32Async) | RX | LGPL-3.0 | https://github.com/ESP32Async/AsyncTCP |
+| ESP8266 and ESP32 OLED driver for SSD1306 displays (ThingPulse) | RX | MIT | https://github.com/ThingPulse/esp8266-oled-ssd1306 |
 
 Ingen kode fra disse projekter er kopieret ind i dette repository. De hentes som afhængigheder via PlatformIO.

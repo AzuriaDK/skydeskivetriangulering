@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1216">
+<title>Skydeskive</title>
+<style>
+:root{--bg:#0f1216;--panel:#171b21;--panel2:#1e242c;--line:#2a323c;--text:#e6e9ee;--muted:#8b95a3;
+--accent:#ff5a4e;--shot:#f2b84b;--ok:#4cc38a;--warn:#f2b84b;--bad:#ff5a4e;--ring:#55606e;--paper:#e9e4d8}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);
+font:15px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+header{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:var(--panel);
+border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+header h1{font-size:16px;margin:0 8px 0 0;font-weight:600}
+.chip{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);
+white-space:nowrap;color:var(--muted)}.chip b{color:var(--text);font-weight:600}
+.chip.ok{border-color:#2f6d52}.chip.warn{border-color:#7a5d24}.chip.bad{border-color:#7a2f2a;color:#ffb3ad}
+main{display:grid;gap:10px;padding:10px;grid-template-columns:1fr}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.4fr) minmax(320px,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+#target{width:100%;aspect-ratio:1/1;display:block;background:#0b0d10;border-radius:8px;touch-action:manipulation}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button,select,input{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);
+border-radius:8px;padding:8px 12px}
+button{cursor:pointer}button:active{transform:translateY(1px)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.small{padding:5px 9px;font-size:13px}
+input,select{width:100%}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.stat{background:var(--panel2);border-radius:8px;padding:6px 8px}
+.stat .k{font-size:11px;color:var(--muted)}.stat .v{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+.corr{margin-top:8px;padding:8px;border-radius:8px;background:var(--panel2);font-size:14px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}
+th,td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--muted);font-weight:500}
+td:first-child,th:first-child{text-align:left}
+tr.last td{color:var(--accent);font-weight:600}
+.flags{color:var(--warn);font-size:11px}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;
+width:min(640px,96vw);max-height:92vh;padding:0}
+dialog::backdrop{background:#000a}
+.dlg-h{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);
+position:sticky;top:0;background:var(--panel)}
+.dlg-b{padding:10px 14px;overflow:auto;max-height:calc(92vh - 56px)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 12px;padding:8px 10px}
+legend{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+label{font-size:12px;color:var(--muted);display:block}label>input,label>select{margin-top:2px}
+.hint{font-size:12px;color:var(--muted);margin:4px 0 0}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);
+padding:8px 14px;border-radius:10px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:20}
+#toast.show{opacity:1}
+.chan{display:inline-block;width:18px;text-align:center;border-radius:4px;margin-right:2px;font-size:11px}
+.chan.ok{background:#1f4a37}.chan.bad{background:#5a2420}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎯 Skydeskive</h1>
+  <span class="chip" id="cConn">Forbinder…</span>
+  <span class="chip" id="cTarget">Skive: –</span>
+  <span class="chip" id="cBat">🔋 –</span>
+  <span class="chip" id="cSig">📶 –</span>
+  <span class="chip" id="cTemp">🌡 –</span>
+  <span class="chip" id="cArm">–</span>
+  <span class="chip" id="cChan">–</span>
+</header>
+
+<main>
+  <section class="card">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px">
+      <div class="row">
+        <button class="primary" id="bNew">Ny serie</button>
+        <button id="bZoom">Zoom: skive</button>
+      </div>
+      <div class="row">
+        <button id="bArm">Armér</button>
+        <button id="bSet">⚙️</button>
+      </div>
+    </div>
+    <svg id="target" viewBox="-900 -900 1800 1800" xmlns="http://www.w3.org/2000/svg"></svg>
+    <p class="hint" id="modeInfo"></p>
+  </section>
+
+  <section style="display:grid;gap:10px;align-content:start">
+    <div class="card">
+      <h2>Serie <span id="seriesId"></span></h2>
+      <div class="stats">
+        <div class="stat"><div class="k">Skud</div><div class="v" id="sN">0</div></div>
+        <div class="stat"><div class="k">Point</div><div class="v" id="sScore">–</div></div>
+        <div class="stat"><div class="k">Ekstrem spredning</div><div class="v" id="sES">–</div></div>
+        <div class="stat"><div class="k">Middelradius</div><div class="v" id="sMR">–</div></div>
+        <div class="stat"><div class="k">MPI x / y</div><div class="v" id="sMPI">–</div></div>
+        <div class="stat"><div class="k">SD x / y</div><div class="v" id="sSD">–</div></div>
+      </div>
+      <div class="corr" id="corr">Korrektion vises efter første skud.</div>
+    </div>
+    <div class="card">
+      <h2>Skud</h2>
+      <table><thead><tr><th>#</th><th>x mm</th><th>y mm</th><th>Point</th><th>Kvalitet</th></tr></thead>
+        <tbody id="tbl"></tbody></table>
+      <div class="row" style="margin-top:8px">
+        <button class="small" id="bSelf">Selvtest</button>
+        <button class="small" id="bCal">Autokalibrér tærskel</button>
+        <button class="small" id="bStat">Hent status</button>
+        <a href="/api/shots.csv" download="skud.csv"><button class="small">Eksportér CSV</button></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <div class="dlg-h"><b>Indstillinger</b><button class="small" id="bClose">Luk</button></div>
+  <div class="dlg-b">
+    <fieldset><legend>Ammunition og skydning</legend>
+      <div class="grid3">
+        <label>Tilstand<select id="iMode"><option value="0">Auto</option><option value="1">Overlyd (5.56/.308)</option><option value="2">Underlyd (.22LR)</option></select></label>
+        <label>Hastighed ved skiven (m/s)<input id="iV" type="number" min="0" max="1500"></label>
+        <label>Kaliber (mm)<input id="iCal" type="number" step="0.01"></label>
+        <label>Afstand (m)<input id="iDist" type="number" min="1"></label>
+        <label>Klik-enhed<select id="iUnit"><option>MOA</option><option>MRAD</option></select></label>
+        <label>Værdi pr. klik<input id="iClick" type="number" step="0.01"></label>
+      </div>
+      <label style="margin-top:6px"><input id="iAutofit" type="checkbox" style="width:auto"> Estimér c_eff automatisk fra serien (overlyd)</label>
+      <p class="hint">Hastighed ved skiven bruges som startværdi; med automatisk estimat finjusteres den efter 4+ skud uden for centrum.</p>
+    </fieldset>
+
+    <fieldset><legend>Skive</legend>
+      <div class="grid2">
+        <label>Skivetype<select id="iFace">
+          <option value="none">Ingen ringe</option>
+          <option value="issf300">ISSF 300 m gevær (10 = 100 mm, +100 mm)</option>
+          <option value="issf50">ISSF 50 m gevær (10 = 10,4 mm, +16 mm)</option>
+          <option value="custom">Brugerdefineret</option></select></label>
+        <label>Antal ringe<input id="iRings" type="number" min="1" max="10"></label>
+        <label>Diameter 10'er (mm)<input id="iR10" type="number" step="0.1"></label>
+        <label>Diameter-tilvækst pr. ring (mm)<input id="iStep" type="number" step="0.1"></label>
+        <label>Papirets centrum, x-forskydning (mm)<input id="iOffX" type="number"></label>
+        <label>Papirets centrum, y-forskydning (mm)<input id="iOffY" type="number"></label>
+      </div>
+      <p class="hint">Kontrollér ringmål mod det gældende reglement. Et skud tæller den højeste ring, kuglens kant berører.</p>
+    </fieldset>
+
+    <fieldset><legend>Mikrofongeometri</legend>
+      <div class="grid2">
+        <label>Vandret afstand A–B (mm)<input id="iDx" type="number"></label>
+        <label>Lodret afstand A–D (mm)<input id="iDy" type="number"></label>
+      </div>
+      <label style="margin-top:6px"><input id="iUseDist" type="checkbox" style="width:auto"> Brug opmålte afstande (anbefalet, docs/07 §2)</label>
+      <div class="grid3" id="distBox">
+        <label>A–B<input id="dAB" type="number"></label><label>B–C<input id="dBC" type="number"></label>
+        <label>C–D<input id="dCD" type="number"></label><label>D–A<input id="dDA" type="number"></label>
+        <label>A–C (diagonal)<input id="dAC" type="number"></label><label>B–D (diagonal)<input id="dBD" type="number"></label>
+      </div>
+      <p class="hint" id="geoInfo"></p>
+    </fieldset>
+
+    <fieldset><legend>Skiveenhed (sendes via LoRa)</legend>
+      <div class="grid3">
+        <label>Tærskel ΔV (mV, 0 = auto)<input id="iTh" type="number" min="0" max="1600"></label>
+        <label>Lockout (ms)<input id="iLock" type="number" min="200" max="3000"></label>
+        <label>Vindue (ms)<input id="iWin" type="number" min="4" max="15"></label>
+        <label>Sendeeffekt (dBm)<input id="iPow" type="number" min="-9" max="22"></label>
+      </div>
+    </fieldset>
+
+    <div class="row" style="justify-content:flex-end;margin-bottom:14px">
+      <button class="primary" id="bSave">Gem og send til skive</button>
+    </div>
+
+    <fieldset><legend>Wi-Fi (basestation)</legend>
+      <div class="grid2">
+        <label>Netværk (SSID)<input id="iSsid" autocomplete="off"></label>
+        <label>Adgangskode<input id="iPass" type="password" autocomplete="new-password"></label>
+      </div>
+      <p class="hint" id="wifiInfo"></p>
+      <div class="row" style="justify-content:flex-end"><button id="bWifi">Gem Wi-Fi og genstart</button></div>
+    </fieldset>
+  </div>
+</dialog>
+<div id="toast"></div>
+
+<script src="solver.js"></script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const FACES = { none: { rings: 0, r10: 0, step: 0 }, issf300: { rings: 10, r10: 100, step: 100 },
+  issf50: { rings: 10, r10: 10.4, step: 16 } };
+let ws = null, shots = [], series = 0, cfg = {}, hb = null, wifi = {}, lastTargetMsg = 0, zoomGroup = false, lastFit = null;
+let ui = { face: 'issf300', rings: 10, r10: 100, step: 100, cal: 7.82, dist: 100, unit: 'MOA', click: 0.25,
+  offX: 0, offY: 0, useDist: false, d: { AB: 1600, BC: 1600, CD: 1600, DA: 1600, AC: 2263, BD: 2263 }, autofit: true };
+
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2500); }
+function send(o) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); else toast('Ikke forbundet'); }
+
+// ---------------------------------------------------------------- WebSocket
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { setChip('cConn', 'Forbundet', 'ok'); send({ t: 'time', epoch: Math.floor(Date.now() / 1000) }); };
+  ws.onclose = () => { setChip('cConn', 'Afbrudt – forbinder igen…', 'bad'); setTimeout(connect, 2000); };
+  ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch (e) { return; } handle(m); };
+}
+function shotFromArr(a) {
+  return { n: a[0], x: a[1] / 10, y: a[2] / 10, dt: [a[3], a[4], a[5]], mask: a[6], flags: a[7], resid: a[8] / 10,
+    temp: a[9] / 100, vbat: a[10], rssi: a[11], snr: a[12] / 4, epoch: a[13] };
+}
+function handle(m) {
+  switch (m.t) {
+    case 'hello':
+      series = m.series; cfg = m.cfg || {}; wifi = m.wifi || {}; if (m.ui) ui = Object.assign(ui, m.ui);
+      if (m.hb) { hb = m.hb; lastTargetMsg = Date.now() - (m.hb.age || 0); }
+      shots = (m.shots || []).map(shotFromArr); render(); break;
+    case 'shot': { const s = shotFromArr(m.s); shots.push(s); lastTargetMsg = Date.now(); render(true);
+      if (navigator.vibrate && navigator.userActivation && navigator.userActivation.hasBeenActive) navigator.vibrate(60); break; }
+    case 'miss': toast(`Skud registreret, men ikke beregnet (sensorer ${maskStr(m.mask)}, årsag ${m.reason})`); lastTargetMsg = Date.now(); break;
+    case 'hb': hb = m; lastTargetMsg = Date.now(); renderStatus(); break;
+    case 'series': series = m.id; shots = []; lastFit = null; render(); break;
+    case 'ui': ui = Object.assign(ui, m.data); render(); break;
+    case 'cfg': cfg = m.cfg; render(); break;
+    case 'dl': toast(m.state === 'acked' ? 'Skiven har bekræftet' : m.state === 'failed' ? 'Skiven svarer ikke – prøver igen ved næste kontakt' : 'Sendt til skiven…'); break;
+    case 'log': toast(m.msg); break;
+  }
+}
+const maskStr = m => 'ABCD'.split('').map((c, i) => (m >> i & 1 ? c : '·')).join('');
+
+// ---------------------------------------------------------------- beregning
+function geometry() {
+  if (ui.useDist) {
+    const d = {}; for (const k in ui.d) d[k] = ui.d[k] / 1000;
+    const g = TDOA.geometryFromDistances(d);
+    if (g.mics.every(p => isFinite(p[0]) && isFinite(p[1]))) return g;
+  }
+  return { mics: TDOA.squareGeometry((cfg.dx || 1600) / 1000, (cfg.dy || 1600) / 1000), check: 0 };
+}
+function isSuper(c) { return cfg.mode === 1 || (cfg.mode !== 2 && (cfg.v || 0) > c * 1.001); }
+function computeShots() {
+  const g = geometry(), list = [];
+  const tempAvg = shots.length ? shots.reduce((s, x) => s + x.temp, 0) / shots.length : 15;
+  const c0 = TDOA.speedOfSound(tempAvg), sup = isSuper(c0);
+  let cUse = sup && cfg.v > c0 ? TDOA.effectiveSpeed(c0, cfg.v) : c0;
+  lastFit = null;
+  const T = shots.map(s => TDOA.timesFromDtq(s.dt, s.mask));
+  if (sup && ui.autofit) {
+    const cand = T.filter((t, i) => t.every(v => v !== null) && Math.hypot(shots[i].x, shots[i].y) > 150);
+    if (cand.length >= 4) { const f = TDOA.fitSpeedSeries(cand, g.mics, c0, 2.5 * c0); if (f && f.rms < 20e-6) { cUse = f.c; lastFit = f; } }
+  }
+  shots.forEach((s, i) => {
+    const c = sup ? cUse : TDOA.speedOfSound(s.temp);
+    const r = TDOA.solve(T[i], g.mics, c);
+    const ok = r.ok && isFinite(r.x);
+    list.push(Object.assign({}, s, { px: (ok ? r.x * 1000 : s.x) + ui.offX, py: (ok ? r.y * 1000 : s.y) + ui.offY,
+      web: ok, rms: ok ? r.rms * 1e6 : s.resid }));
+  });
+  return { list, g, sup, c: cUse };
+}
+function score(x, y) {
+  if (!ui.rings || !ui.r10) return null;
+  const r = Math.max(0, Math.hypot(x, y) - ui.cal / 2);
+  if (r <= ui.r10 / 2) return 10;
+  const k = 10 - Math.ceil((r - ui.r10 / 2) / (ui.step / 2));
+  return k >= 11 - ui.rings ? k : 0;
+}
+function stats(L) {
+  const n = L.length; if (!n) return null;
+  const mx = L.reduce((s, p) => s + p.px, 0) / n, my = L.reduce((s, p) => s + p.py, 0) / n;
+  let es = 0; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) es = Math.max(es, Math.hypot(L[i].px - L[j].px, L[i].py - L[j].py));
+  const mr = L.reduce((s, p) => s + Math.hypot(p.px - mx, p.py - my), 0) / n;
+  const sd = k => n > 1 ? Math.sqrt(L.reduce((s, p) => s + (p[k] - (k === 'px' ? mx : my)) ** 2, 0) / (n - 1)) : 0;
+  return { n, mx, my, es, mr, sdx: sd('px'), sdy: sd('py') };
+}
+function correction(st) {
+  if (!st || !ui.dist) return 'Korrektion vises efter første skud.';
+  const per = ui.unit === 'MOA' ? 29.089 * ui.dist / 100 : ui.dist;   // mm pr. MOA / mrad på afstanden
+  const cx = -st.mx / per / ui.click, cy = -st.my / per / ui.click;
+  const f = (v, pos, neg) => `${Math.abs(v).toFixed(1)} klik ${v >= 0 ? pos : neg}`;
+  return `Flyt træfpunkt til centrum: <b>${f(cy, 'op', 'ned')}</b>, <b>${f(cx, 'højre', 'venstre')}</b> ` +
+    `<span class="hint">(${ui.unit} ${ui.click}/klik på ${ui.dist} m)</span>`;
+}
+
+// ---------------------------------------------------------------- tegning
+function render(newShot) {
+  const { list, g, sup, c } = computeShots();
+  drawTarget(list, g);
+  const st = stats(list);
+  $('seriesId').textContent = '#' + series;
+  $('sN').textContent = list.length;
+  const sc = list.map(p => score(p.px, p.py));
+  $('sScore').textContent = sc.some(v => v !== null) ? sc.reduce((a, b) => a + (b || 0), 0) : '–';
+  $('sES').textContent = st && st.n > 1 ? st.es.toFixed(0) + ' mm' : '–';
+  $('sMR').textContent = st && st.n > 1 ? st.mr.toFixed(0) + ' mm' : '–';
+  $('sMPI').textContent = st ? `${st.mx.toFixed(0)} / ${st.my.toFixed(0)}` : '–';
+  $('sSD').textContent = st && st.n > 1 ? `${st.sdx.toFixed(0)} / ${st.sdy.toFixed(0)}` : '–';
+  $('corr').innerHTML = correction(st);
+  const tb = $('tbl'); tb.innerHTML = '';
+  list.slice().reverse().forEach((p, i) => {
+    const tr = document.createElement('tr'); if (i === 0) tr.className = 'last';
+    const fl = [];
+    if (p.flags & 1) fl.push('3 sens.'); if (p.flags & 2) fl.push('udenfor'); if (p.flags & 4) fl.push('usikker');
+    tr.innerHTML = `<td>${p.n}</td><td>${p.px.toFixed(1)}</td><td>${p.py.toFixed(1)}</td><td>${score(p.px, p.py) ?? '–'}</td>` +
+      `<td>${p.rms.toFixed(1)} µs <span class="flags">${fl.join(' ')}</span></td>`;
+    tb.appendChild(tr);
+  });
+  const mode = sup ? `Overlyd · c_eff ${c.toFixed(1)} m/s${lastFit ? ' (estimeret fra serien)' : ''}` : 'Underlyd · punktkilde';
+  $('modeInfo').textContent = `${mode} · geometri: ${ui.useDist ? 'opmålt' : 'nominel ' + (cfg.dx || 1600) + '×' + (cfg.dy || 1600) + ' mm'}`;
+  renderStatus();
+}
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]); if (text !== undefined) e.textContent = text; parent.appendChild(e); return e;
+}
+function drawTarget(L, g) {
+  const svg = $('target'); svg.innerHTML = '';
+  const mics = g.mics.map(p => [p[0] * 1000 + ui.offX, p[1] * 1000 + ui.offY]);
+  const ext = Math.max(800, ...mics.map(p => Math.max(Math.abs(p[0]), Math.abs(p[1])))) + 60;
+  let vb = [-ext, -ext, 2 * ext, 2 * ext];
+  if (zoomGroup && L.length) {
+    const xs = L.map(p => p.px), ys = L.map(p => -p.py);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2;
+    const h = Math.max(60, (Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys))) * 0.8);
+    vb = [cx - h, cy - h, 2 * h, 2 * h];
+  }
+  svg.setAttribute('viewBox', vb.join(' '));
+  const u = vb[2] / 400;   // 1 "skærmenhed"
+  el('rect', { x: -750, y: -750, width: 1500, height: 1500, fill: '#e9e4d8', rx: 4 }, svg);
+  el('polygon', { points: mics.map(p => `${p[0]},${-p[1]}`).join(' '), fill: 'none', stroke: '#3b4552', 'stroke-dasharray': `${6 * u}`, 'stroke-width': u }, svg);
+  if (ui.rings && ui.r10) {
+    for (let k = 11 - ui.rings; k <= 10; k++) {
+      const r = (ui.r10 + (10 - k) * ui.step) / 2;
+      el('circle', { cx: 0, cy: 0, r, fill: 'none', stroke: '#1b1d20', 'stroke-width': Math.max(0.6, u * 0.8) }, svg);
+    }
+    for (let k = 11 - ui.rings; k <= 9; k++) {
+      const r = (ui.r10 + (10 - k) * ui.step) / 2 + ui.step / 4;
+      el('text', { x: r, y: 0, 'font-size': Math.max(ui.step * 0.25, 8 * u), fill: '#1b1d20', 'text-anchor': 'middle', 'dominant-baseline': 'middle' }, svg, k);
+    }
+  }
+  el('line', { x1: -12 * u, y1: 0, x2: 12 * u, y2: 0, stroke: '#888', 'stroke-width': 0.6 * u }, svg);
+  el('line', { x1: 0, y1: -12 * u, x2: 0, y2: 12 * u, stroke: '#888', 'stroke-width': 0.6 * u }, svg);
+  mics.forEach((p, i) => {
+    el('circle', { cx: p[0], cy: -p[1], r: 10 * u, fill: '#2a323c', stroke: '#8b95a3', 'stroke-width': u }, svg);
+    el('text', { x: p[0], y: -p[1], 'font-size': 11 * u, fill: '#e6e9ee', 'text-anchor': 'middle', 'dominant-baseline': 'central' }, svg, 'ABCD'[i]);
+  });
+  const st = stats(L);
+  if (st && st.n > 1) {
+    el('circle', { cx: st.mx, cy: -st.my, r: st.mr, fill: 'none', stroke: '#4cc38a', 'stroke-width': u, 'stroke-dasharray': `${4 * u}` }, svg);
+    el('path', { d: `M${st.mx - 10 * u},${-st.my}h${20 * u}M${st.mx},${-st.my - 10 * u}v${20 * u}`, stroke: '#4cc38a', 'stroke-width': 1.5 * u }, svg);
+  }
+  L.forEach((p, i) => {
+    const last = i === L.length - 1, r = Math.max(ui.cal / 2, 5 * u);
+    el('circle', { cx: p.px, cy: -p.py, r, fill: last ? '#ff5a4e' : '#f2b84b', stroke: '#000', 'stroke-width': 0.6 * u,
+      'stroke-dasharray': p.flags & 6 ? `${2 * u}` : 'none', opacity: 0.92 }, svg);
+    el('text', { x: p.px, y: -p.py, 'font-size': Math.max(r * 1.1, 8 * u), fill: '#000', 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': 700 }, svg, p.n);
+  });
+}
+function setChip(id, html, cls) { const c = $(id); c.innerHTML = html; c.className = 'chip' + (cls ? ' ' + cls : ''); }
+function renderStatus() {
+  const age = lastTargetMsg ? (Date.now() - lastTargetMsg) / 1000 : Infinity;
+  setChip('cTarget', `Skive: <b>${age === Infinity ? 'ikke set' : age < 60 ? Math.round(age) + ' s' : Math.round(age / 60) + ' min'}</b>`, age < 75 ? 'ok' : age < 300 ? 'warn' : 'bad');
+  if (!hb) return;
+  const v = hb.vbat / 1000, pct = Math.max(0, Math.min(100, (v - 3.3) / 0.9 * 100));
+  setChip('cBat', `🔋 <b>${v.toFixed(2)} V</b> (${pct.toFixed(0)} %)`, pct > 30 ? 'ok' : pct > 10 ? 'warn' : 'bad');
+  setChip('cSig', `📶 <b>${hb.rssi} dBm</b> / ${(hb.snr / 4).toFixed(1)} dB · ↓ ${hb.arssi} dBm`, hb.rssi > -110 ? 'ok' : 'warn');
+  setChip('cTemp', `🌡 <b>${(hb.temp / 100).toFixed(1)} °C</b>`, hb.status & 32 ? 'ok' : 'warn');
+  const armed = !!(hb.status & 16);
+  setChip('cArm', armed ? '<b>Armeret</b>' : '<b>Afvæbnet</b>', armed ? 'ok' : 'warn');
+  $('bArm').textContent = armed ? 'Afvæbn' : 'Armér';
+  $('cChan').innerHTML = 'ABCD'.split('').map((c, i) => `<span class="chan ${hb.status >> i & 1 ? 'ok' : 'bad'}">${c}</span>`).join('') +
+    `<span style="margin-left:4px">tærskel ${hb.thresh} mV</span>`;
+  $('cChan').className = 'chip' + ((hb.status & 15) === 15 ? ' ok' : ' warn');
+}
+setInterval(renderStatus, 5000);
+
+// ---------------------------------------------------------------- indstillinger
+function fillSettings() {
+  $('iMode').value = cfg.mode ?? 0; $('iV').value = cfg.v ?? 0; $('iCal').value = ui.cal; $('iDist').value = ui.dist;
+  $('iUnit').value = ui.unit; $('iClick').value = ui.click; $('iAutofit').checked = ui.autofit;
+  $('iFace').value = ui.face; $('iRings').value = ui.rings; $('iR10').value = ui.r10; $('iStep').value = ui.step;
+  $('iOffX').value = ui.offX; $('iOffY').value = ui.offY;
+  $('iDx').value = cfg.dx ?? 1600; $('iDy').value = cfg.dy ?? 1600; $('iUseDist').checked = ui.useDist;
+  for (const k in ui.d) $('d' + k).value = ui.d[k];
+  $('iTh').value = cfg.thresh ?? 300; $('iLock').value = cfg.lockout ?? 1000; $('iWin').value = cfg.window ?? 8; $('iPow').value = cfg.power ?? 14;
+  $('wifiInfo').textContent = wifi.mode === 'sta' ? `Forbundet til "${wifi.ssid}" (${wifi.ip}, ${wifi.rssi} dBm)` :
+    `Eget netværk aktivt (${wifi.ip || '192.168.100.1'}). Indtast UniFi-netværket for at koble basestationen på det.`;
+  geoInfo();
+}
+function geoInfo() {
+  const d = {}; ['AB', 'BC', 'CD', 'DA', 'AC', 'BD'].forEach(k => d[k] = +$('d' + k).value / 1000);
+  const g = TDOA.geometryFromDistances(d);
+  $('geoInfo').innerHTML = $('iUseDist').checked ? `Kontrol (C–D målt vs. beregnet): <b>${(g.check * 1000).toFixed(1)} mm</b> ` +
+    (Math.abs(g.check) > 0.005 ? '⚠️ mål igen' : '✓') : 'Kvadratisk geometri ud fra A–B og A–D.';
+  $('distBox').style.opacity = $('iUseDist').checked ? 1 : 0.4;
+}
+$('iFace').onchange = () => { const f = FACES[$('iFace').value]; if (f) { $('iRings').value = f.rings; $('iR10').value = f.r10; $('iStep').value = f.step; } };
+$('iUseDist').onchange = geoInfo; ['AB', 'BC', 'CD', 'DA', 'AC', 'BD'].forEach(k => $('d' + k).oninput = geoInfo);
+$('bSet').onclick = () => { fillSettings(); $('dlg').showModal(); };
+$('bClose').onclick = () => $('dlg').close();
+$('bSave').onclick = () => {
+  ui = Object.assign(ui, { cal: +$('iCal').value, dist: +$('iDist').value, unit: $('iUnit').value, click: +$('iClick').value,
+    autofit: $('iAutofit').checked, face: $('iFace').value, rings: +$('iRings').value, r10: +$('iR10').value, step: +$('iStep').value,
+    offX: +$('iOffX').value, offY: +$('iOffY').value, useDist: $('iUseDist').checked, d: {} });
+  ['AB', 'BC', 'CD', 'DA', 'AC', 'BD'].forEach(k => ui.d[k] = +$('d' + k).value);
+  send({ t: 'ui', data: ui });
+  send({ t: 'config', thresh: +$('iTh').value, v: +$('iV').value, lockout: +$('iLock').value, window: +$('iWin').value,
+    dx: +$('iDx').value, dy: +$('iDy').value, power: +$('iPow').value, mode: +$('iMode').value });
+  $('dlg').close(); render();
+};
+$('bWifi').onclick = () => {
+  if (!$('iSsid').value) return toast('Angiv SSID');
+  if (confirm('Basestationen genstarter og forbinder til netværket. Fortsæt?')) send({ t: 'wifi', ssid: $('iSsid').value, pass: $('iPass').value });
+};
+
+// ---------------------------------------------------------------- knapper
+$('bNew').onclick = () => { if (!shots.length || confirm('Start ny serie?')) send({ t: 'reset' }); };
+$('bZoom').onclick = () => { zoomGroup = !zoomGroup; $('bZoom').textContent = zoomGroup ? 'Zoom: gruppe' : 'Zoom: skive'; render(); };
+$('bArm').onclick = () => send({ t: 'cmd', cmd: hb && hb.status & 16 ? 2 : 1 });
+$('bSelf').onclick = () => send({ t: 'cmd', cmd: 3 });
+$('bCal').onclick = () => { if (confirm('Autokalibrering kræver ro på banen i ca. 30 s. Start?')) send({ t: 'cmd', cmd: 4 }); };
+$('bStat').onclick = () => send({ t: 'cmd', cmd: 7 });
+
+connect();
+render();
+</script>
+</body>
+</html>

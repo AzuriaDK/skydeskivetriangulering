@@ -23,14 +23,17 @@
 | ADR-020 | **Plan-bølge-afvisning erstattet af tilstandsafhængig logik**: overlyd = første gyldige hændelse, underlyd = kædelogik (parkér plan-agtig hændelse i 80 ms) | ✅ Fase 3 | Et centrumstræf og et mundingsknald forfra giver samme ankomstmønster. Se [docs/10 §4.3](10-fase3-firmware-tx.md). |
 | ADR-021 | **B-reference på MCPWM gruppe 1 CAP2** | ✅ Fase 3 | D kan bruges, selvom A er defekt |
 | ADR-022 | **Mikrofon: CMA-6542PF** (eller tilsvarende −42…−44 dB 9767-kapsel). Generiske værdier bruges, til kapslerne er modtaget. | ✅ 2026-12-05 | Ejeren har endnu ikke valgt kapsel |
+| ADR-023 | **Browseren genberegner skud** ud fra `dt_q` med kalibreret geometri og serie-c_eff | ✅ Fase 4 | Geometri-kalibrering (A1) og tilbagevirkende c_eff uden protokolændring |
+| ADR-024 | Web-UI pakkes som gzip i firmwaren (PROGMEM). LittleFS bruges kun til skudlog. | ✅ Fase 4 | Én upload, ingen risiko for UI/firmware i forskellige versioner |
 | ADR-015 | **Mikrofonkvadrat 1600 × 1600 mm**, 30–50 mm foran papiret, samme plan ±2 mm. Opmåling af 6 afstande. | ✅ Besluttet 2026-12-04 | Ejeren følger anvisningerne. Se [07-mekanik](07-mekanik-og-mikrofonplacering.md). |
 | ADR-016 | Maks. afstand 300 m for 5.56/.308. .22LR standard velocity uden lyddæmper. | ✅ Afklaret 2026-12-04 | Ingen transonisk problematik for riflerne. Mundingsknald er hovedudfordringen for .22LR. |
 | ADR-012 | AFE-filter: 2 HP-poler ved ca. 1,9 kHz (−3 dB ved ca. 2,9 kHz), LP **48 kHz** (ændret fra 25 kHz), forstærkning 40 dB. Mætning ved riffel-chokbølge accepteres. | ✅ Fastlagt i Fase 2 (se [09](09-fase2-afe-og-pcb.md)) | Dæmper vind og mundingsknald og bevarer de stejle flanker. Riflens chokbølge er 20–40 dB kraftigere, og kun første flanke bruges. |
 
 ## Åbne spørgsmål
 
-1. **Fase 3:** Godkendelse af TX-firmware ([10-fase3-firmware-tx.md](10-fase3-firmware-tx.md)).
-2. **Første build og bring-up:** Bekræft at `pio run` bygger, og kør tjeklisten i docs/10 §7.
+1. **Fase 4:** Godkendelse af basestation og web-UI ([11-fase4-rx-og-webui.md](11-fase4-rx-og-webui.md)).
+2. **Første build og bring-up** af begge enheder (docs/10 §7 og docs/11 §7).
+3. **Næste udvidelser** (forslag): A1 del 2 (fit af mikrofonpositioner fra kendte huller), A7 (ballistik), C1 (dvale), D3 (sessionsarkiv), D4 (prøveskud), D6 (flere skiver), E4 (KiBot/CI).
 
 ### Afklaret
 
@@ -44,6 +47,7 @@
 - ~~Licens~~: GNU/GPL-sættet (ADR-014).
 - ~~Hardware-revision~~: V3.2 (ADR-017).
 - ~~Fase 2~~: godkendt 2026-12-05.
+- ~~Fase 3~~: godkendt 2026-12-05.
 - ~~Mikrofonkapsel~~: anbefalet CMA-6542PF, justeres ved modtagelse (ADR-022).
 
 ## Rettelser i forhold til den første chatversion af Fase 1
